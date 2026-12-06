@@ -193,7 +193,7 @@ const tween = (d, f) => new Promise(done => {
   const tw = { t: 0, d, f, done: () => { if (!tw.fin) { tw.fin = true; done(); } } };
   tweens.push(tw);
   // sicurezza: se l'animazione viene sospesa (schermo spento, scheda in background) chiude comunque
-  setTimeout(() => { if (!tw.fin) { const i = tweens.indexOf(tw); if (i >= 0) tweens.splice(i, 1); f(1); tw.done(); } }, d * 1000 + 250);
+  setTimeout(() => { if (!tw.fin) { const i = tweens.indexOf(tw); if (i >= 0) tweens.splice(i, 1); f(1); tw.done(); if (canvas && canvas.isConnected) renderer.render(scene, camera); } }, d * 1000 + 250);
 });
 const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 
