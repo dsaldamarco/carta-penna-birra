@@ -122,6 +122,7 @@ function build(G, P, BT, COL) {
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(.16, .2, 6, 16), mat(c, { roughness: .45 })); body.position.y = .3; body.castShadow = true; inner.add(body);
     const head = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTex(P.pawns[k], '#ffffff', COL[k % COL.length]), depthWrite: false }));
     head.scale.set(.6, .6, 1); head.position.y = .78; inner.add(head);
+    ch.scale.setScalar(1.3);
     ch.userData = { inner, head, seed: k * 1.7 };
     world.add(ch); pawns.push(ch);
   });
@@ -136,7 +137,7 @@ function slotOffset(k, pos) {
   const same = []; pos.forEach((p, j) => { if (p === pos[k]) same.push(j); });
   const m = same.length, idx = same.indexOf(k);
   if (m < 2) return new THREE.Vector3();
-  const a = (idx / m) * Math.PI * 2 + Math.PI / 4, r = m > 2 ? .26 : .2;
+  const a = (idx / m) * Math.PI * 2 + Math.PI / 4, r = m > 2 ? .3 : .24;
   return new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r);
 }
 function tileTop(i) { return tiles[i].position.clone().setY(.26); }
@@ -188,7 +189,12 @@ function loop() {
   camera.position.copy(camPos); camera.lookAt(camLook);
   renderer.render(scene, camera);
 }
-const tween = (d, f) => new Promise(done => tweens.push({ t: 0, d, f, done }));
+const tween = (d, f) => new Promise(done => {
+  const tw = { t: 0, d, f, done: () => { if (!tw.fin) { tw.fin = true; done(); } } };
+  tweens.push(tw);
+  // sicurezza: se l'animazione viene sospesa (schermo spento, scheda in background) chiude comunque
+  setTimeout(() => { if (!tw.fin) { const i = tweens.indexOf(tw); if (i >= 0) tweens.splice(i, 1); f(1); tw.done(); } }, d * 1000 + 250);
+});
 const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 
 // ---------- API ----------
