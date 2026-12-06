@@ -150,6 +150,7 @@ details.rules li{margin:6px 0}
 .ovl.cd{background:rgba(31,26,46,.35)}
 .cdn{font:700 clamp(110px,38vw,170px)/1 Fredoka;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:7px 7px 0 var(--ink);animation:pop .45s cubic-bezier(.3,1.6,.6,1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.sech{margin:26px 0 0;font-size:16px;color:var(--ink);letter-spacing:1px}
 .confetti{position:fixed;top:-20px;font-size:26px;z-index:50;animation:fall linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
@@ -227,15 +228,16 @@ async function countdown(){const d=document.createElement('div');d.className='ov
 
 // ---------- HOME ----------
 const GAMES=[
- {t:'Pictionary',e:'🎨',c:'#ff595e',d:'Tabellone, pedine, dado e 1600+ parole. Disegna, indovina, avanza fino al traguardo!',f:()=>pictSetup()},
- {t:'Telefono Disegnato',e:'📞',c:'#4cc9f0',d:'Frase → disegno → frase… il caos cresce.',f:()=>teleSetup()},
- {t:'Artista Impostore',e:'🕵️',c:'#b388eb',d:'Un foglio, un tratto a testa. Chi bluffa?',f:()=>impSetup()},
- {t:'Nomi, Cose, Città',e:'🔤',c:'#ffca3a',d:'Lettera a caso, categorie folli, STOP!',f:()=>nccSetup()},
- {t:'Una Parola Sola',e:'☝️',c:'#8ac926',d:'Indizi uguali si annullano. Cooperativo.',f:()=>oneSetup()},
- {t:'Sintonia',e:'📡',c:'#ff924c',d:'Un indizio su una scala da 0 a 10.',f:()=>sintSetup()},
+ {s:'draw',t:'Pictionary',e:'🎨',c:'#ff595e',d:'Tabellone, pedine, dado e 1600+ parole. Disegna, indovina, avanza fino al traguardo!',f:()=>pictSetup()},
+ {s:'draw',t:'Telefono Disegnato',e:'📞',c:'#4cc9f0',d:'Frase → disegno → frase… il caos cresce.',f:()=>teleSetup()},
+ {s:'bluff',t:'Artista Impostore',e:'🕵️',c:'#b388eb',d:'Un foglio, un tratto a testa. Chi bluffa?',f:()=>impSetup()},
+ {s:'words',t:'Nomi, Cose, Città',e:'🔤',c:'#ffca3a',d:'Lettera a caso, categorie folli, STOP!',f:()=>nccSetup()},
+ {s:'words',t:'Una Parola Sola',e:'☝️',c:'#8ac926',d:'Indizi uguali si annullano. Cooperativo.',f:()=>oneSetup()},
+ {s:'words',t:'Sintonia',e:'📡',c:'#ff924c',d:'Un indizio su una scala da 0 a 10.',f:()=>sintSetup()},
 ];
+const SECTIONS=[['draw','✏️ Si disegna'],['words','🔤 Parole e penna'],['bluff','🎭 Bluff e ruoli segreti'],['pub','🍻 Al bancone']];
 function home(){Timer.stop();theme('#ffca3a');render(`<p class="muted" style="font-size:17px;margin:4px 0 0">Carta e penna per tutti, un telefono al centro del tavolo. <b style="color:var(--ink)">Scegli il gioco!</b></p>
-<div class="games">${GAMES.map((g,i)=>`<div class="game ${i===0?'wide':''}" style="--c:${g.c}" onclick="theme('${g.c}');GAMES[${i}].f()"><div class="e">${g.e}</div><div><b>${g.t}</b><br><small>${g.d}</small></div></div>`).join('')}</div>
+${SECTIONS.map(([k,h])=>{const gs=GAMES.map((g,i)=>[g,i]).filter(([g])=>g.s===k);return gs.length?`<h3 class="sech">${h}</h3><div class="games">${gs.map(([g,i])=>`<div class="game ${i===0?'wide':''}" style="--c:${g.c}" onclick="theme('${g.c}');GAMES[${i}].f()"><div class="e">${g.e}</div><div><b>${g.t}</b><br><small>${g.d}</small></div></div>`).join('')}</div>`:''}).join('')}
 <p class="footer">${ALL.length} parole nel mazzo · le parole già uscite non si ripetono 🍻<br><a href="#" onclick="if(confirm('Rimettere tutte le parole nel mazzo?')){used.clear();localStorage.removeItem('usedW');alert('Mazzo rimescolato!')}return false">Rimescola il mazzo</a></p>`)}
 $('#homeBtn').onclick=$('#homeTitle').onclick=()=>{if(!Timer.id||confirm('Uscire dal gioco in corso?'))home()};
 
@@ -430,6 +432,7 @@ function sintReveal(){ding();render(`<div class="center">${specHTML(SG.s,SG.t,tr
 
 home();
 </script>
+<script src="games2.js?v=1"></script>
 <script type="module" src="board3d.js?v=7"></script>
 </body>
 </html>
