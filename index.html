@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1410">
+<title>Carta, Penna & Birra</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍺</text></svg>">
+<style>
+:root{--bg:#1a1410;--card:#2a211a;--card2:#362a20;--txt:#f6efe6;--mut:#b9a998;--acc:#f5b301;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));position:sticky;top:0;background:rgba(26,20,16,.92);backdrop-filter:blur(8px);z-index:5;border-bottom:1px solid #3a2e24}
+header h1{font-size:18px;margin:0;cursor:pointer}
+header button{background:none;border:0;font-size:26px;cursor:pointer;padding:0}
+main{max-width:560px;margin:0 auto;padding:16px 16px 60px}
+h2{margin:6px 0 12px;font-size:26px}
+h3{margin:4px 0 10px;font-size:16px;color:var(--acc)}
+.muted{color:var(--mut)}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
+.games{display:grid;gap:12px}
+.game{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:16px;cursor:pointer;border:2px solid transparent;transition:.15s}
+.game:active,.game:hover{border-color:var(--acc);transform:translateY(-1px)}
+.game .e{font-size:40px}
+.game b{font-size:18px;display:block}
+.game small{color:var(--mut)}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:6px;background:var(--acc);color:#1a1410;font-weight:800;border:0;border-radius:14px;padding:14px 18px;font-size:17px;cursor:pointer;min-height:52px}
+.btn:active{transform:scale(.97)}
+.btn.big{width:100%;font-size:21px;min-height:66px;margin:10px 0}
+.btn.ghost{background:var(--card2);color:var(--txt)}
+.btn.ok{background:var(--ok);color:#06210f}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>.btn{flex:1}
+.center{text-align:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.seg button{flex:1;min-width:48px;background:var(--card2);color:var(--txt);border:2px solid transparent;border-radius:10px;padding:10px 6px;font-weight:700;font-size:15px;cursor:pointer}
+.seg button.on{border-color:var(--acc);color:var(--acc)}
+label.tg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #3a2e24}
+label.tg small{display:block;color:var(--mut)}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc);flex:none}
+input[type=text]{width:100%;background:var(--card2);border:2px solid transparent;color:var(--txt);border-radius:10px;padding:10px 12px;font-size:16px}
+.team{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.dot{width:16px;height:16px;border-radius:50%;flex:none}
+.team button{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer}
+.scores{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.sc{flex:1;min-width:70px;background:var(--card);border-radius:12px;padding:6px 8px;border-bottom:4px solid var(--c);opacity:.65;text-align:center}
+.sc.on{opacity:1;background:var(--card2);box-shadow:0 0 0 2px var(--c)}
+.sc span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc b{font-size:22px}
+.pill{display:inline-block;padding:10px 22px;border-radius:99px;font-weight:900;font-size:22px;color:#fff;margin:10px 0}
+.word{background:var(--txt);color:#1a1410;border-radius:20px;padding:22px 16px;margin:14px 0;box-shadow:0 8px 0 #c9b9a4}
+.word .w{font-size:clamp(30px,9vw,48px);font-weight:900;line-height:1.1;word-break:break-word}
+.word .cat{font-size:14px;font-weight:700;opacity:.65;margin-bottom:6px}
+.mode{font-weight:800;font-size:20px;color:var(--acc)}
+.chal,.allplay{background:linear-gradient(135deg,#7c3aed,#db2777);border-radius:16px;padding:14px;font-size:18px;margin:12px 0}
+.allplay{background:linear-gradient(135deg,#f59e0b,#ef4444);font-weight:900;font-size:24px}
+.allplay small,.chal small{display:block;font-size:14px;font-weight:500;opacity:.9}
+.allplay.sm{font-size:16px;padding:6px}
+.timer{font-size:clamp(90px,32vw,150px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1;margin:16px 0 8px}
+.timer.hot{color:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.tbarw{height:10px;background:var(--card2);border-radius:9px;overflow:hidden;margin-bottom:16px}
+#tbar{height:100%;background:var(--acc);transition:width .1s linear}
+details.peek{margin:8px 0}details.peek summary,details.rules summary{cursor:pointer;color:var(--mut);padding:6px}
+details.rules{background:var(--card);border-radius:14px;padding:6px 14px;margin:8px 0}
+details.rules[open]{padding-bottom:14px}
+details.rules li{margin:4px 0}
+.big-emoji{font-size:80px;margin:10px 0}
+.letter{font-size:150px;font-weight:900;line-height:1;color:var(--acc);margin:10px 0}
+.cats{text-align:left;columns:2;gap:12px;font-size:17px;font-weight:600}
+.cats div{break-inside:avoid;padding:6px 10px;background:var(--card);border-radius:8px;margin-bottom:6px}
+.phrase{font-size:26px;font-weight:800}
+.spectrum{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;margin:14px 0 6px}
+.spectrum div{height:46px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;opacity:.55}
+.spectrum div.t{opacity:1;outline:3px solid #fff;transform:scale(1.15);font-size:20px}
+.spectrum div.n{opacity:.9;outline:2px solid rgba(255,255,255,.4)}
+.ends{display:flex;justify-content:space-between;font-weight:800;font-size:18px;gap:10px}
+.ends span:last-child{text-align:right}
+.rank{text-align:left}.rank div{display:flex;justify-content:space-between;padding:10px 14px;background:var(--card);border-radius:10px;margin:6px 0;font-size:18px;border-left:6px solid var(--c)}
+.footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<header><button id="homeBtn" aria-label="Menu">🍺</button><h1 id="homeTitle">Carta, Penna & Birra</h1></header>
+<main id="app"></main>
+<script src="words.js"></script>
+<script>
+// ---------- utility ----------
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL=['#ef4444','#3b82f6','#22c55e','#eab308','#a855f7','#f97316'];
+const load=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const rules=h=>`<details class="rules"><summary>📖 Come si gioca</summary>${h}</details>`;
+function seg(obj,key,vals,fmt=v=>v){return `<div class="seg" data-key="${key}">${vals.map(v=>`<button data-v="${v}" class="${obj[key]==v?'on':''}">${fmt(v)}</button>`).join('')}</div>`}
+function bindSeg(obj){app.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;obj[s.dataset.key]=isNaN(v)?v:+v;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))})}
+function toggle(obj,key,title,sub){return `<label class="tg"><span>${title}<small>${sub}</small></span><input type="checkbox" data-tg="${key}" ${obj[key]?'checked':''}></label>`}
+function bindTg(obj){app.querySelectorAll('[data-tg]').forEach(i=>i.onchange=()=>obj[i.dataset.tg]=i.checked)}
+const fmtS=v=>v==0?'∞':v>=60&&v%60==0?(v/60)+' min':v+'s';
+
+// ---------- parole ----------
+const ALL=[];for(const [cat,o] of Object.entries(CATEGORIES))for(const w of o.w.split('|'))ALL.push({w,cat,d:o.d,e:o.e});
+let used=new Set(JSON.parse(localStorage.getItem('usedW')||'[]'));
+function drawWord(diffs=[1,2,3]){const pool=ALL.filter(x=>diffs.includes(x.d));let fresh=pool.filter(x=>!used.has(x.w));if(!fresh.length){pool.forEach(x=>used.delete(x.w));fresh=pool}const x=pick(fresh);used.add(x.w);localStorage.setItem('usedW',JSON.stringify([...used]));return x}
+const wordCard=x=>`<div class="word"><div class="cat">${x.e} ${esc(x.cat)} · ${'★'.repeat(x.d)}${'☆'.repeat(3-x.d)}</div><div class="w">${esc(x.w)}</div></div>`;
+
+// ---------- suoni, vibrazione, schermo acceso ----------
+let ac;function beep(f=880,d=.12,type='sine',v=.25){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+const buzz=()=>{beep(160,.9,'sawtooth',.35);navigator.vibrate&&navigator.vibrate([400,120,400])};
+const ding=()=>{beep(880,.15);setTimeout(()=>beep(1320,.3),140);navigator.vibrate&&navigator.vibrate(80)};
+let wl;async function keepAwake(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wl)keepAwake()});
+
+// ---------- timer ----------
+const Timer={id:null,left:0,total:1,paused:false,onEnd:null,ls:null,
+ start(sec,onEnd){this.stop();this.total=this.left=sec*1000;this.onEnd=onEnd;this.paused=false;this.last=Date.now();this.ls=null;this.id=setInterval(()=>this.tick(),100);this.draw()},
+ tick(){if(this.paused)return;const n=Date.now();this.left-=n-this.last;this.last=n;const s=Math.ceil(this.left/1000);
+  if(s!==this.ls){this.ls=s;if(s<=10&&s>0)beep(s<=3?1040:660,.09)}
+  if(this.left<=0){this.stop();buzz();const f=this.onEnd;this.onEnd=null;f&&f();return}this.draw()},
+ pause(){this.paused=!this.paused;this.last=Date.now();return this.paused},
+ stop(){clearInterval(this.id);this.id=null},
+ draw(){const el=$('#timer');if(!el)return;const s=Math.max(0,Math.ceil(this.left/1000));el.textContent=s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s;el.classList.toggle('hot',s<=10);const b=$('#tbar');if(b)b.style.width=Math.max(0,100*this.left/this.total)+'%'}};
+const timerHTML=()=>`<div class="timer" id="timer"></div><div class="tbarw"><div id="tbar"></div></div>`;
+const pauseBtn=()=>`<button class="btn ghost" onclick="this.textContent=Timer.pause()?'▶ Riprendi':'⏸ Pausa'">⏸ Pausa</button>`;
+
+function render(h){app.innerHTML=h;window.scrollTo(0,0)}
+
+// ---------- HOME ----------
+const GAMES=[
+ {t:'Pictionary',e:'🎨',d:'Disegna la parola, la tua squadra indovina. 1600+ parole, timer, punti, All Play e sfide.',f:()=>pictSetup()},
+ {t:'Telefono Disegnato',e:'📞',d:'Frase → disegno → frase → disegno… il foglio gira e il caos cresce.',f:()=>teleSetup()},
+ {t:'Artista Impostore',e:'🕵️',d:'Tutti disegnano la stessa parola su un solo foglio. Uno non la conosce.',f:()=>impSetup()},
+ {t:'Nomi, Cose, Città',e:'🔤',d:'Lettera a caso, categorie folli, timer. Chi grida STOP?',f:()=>nccSetup()},
+ {t:'Una Parola Sola',e:'☝️',d:'Ognuno scrive un indizio. Gli indizi uguali si annullano!',f:()=>oneSetup()},
+ {t:'Sintonia',e:'📡',d:'Un indizio, una scala da 0 a 10. Siete sulla stessa lunghezza d’onda?',f:()=>sintSetup()},
+];
+function home(){Timer.stop();render(`<p class="muted">Carta e penna per tutti, un telefono al centro del tavolo. Scegli il gioco:</p>
+<div class="games">${GAMES.map((g,i)=>`<div class="game" onclick="GAMES[${i}].f()"><div class="e">${g.e}</div><div><b>${g.t}</b><small>${g.d}</small></div></div>`).join('')}</div>
+<p class="footer">${ALL.length} parole nel mazzo · le parole già uscite non si ripetono 🍻<br><a href="#" style="color:inherit" onclick="if(confirm('Rimettere tutte le parole nel mazzo?')){used.clear();localStorage.removeItem('usedW');alert('Mazzo rimescolato!')}return false">Rimescola il mazzo</a></p>`)}
+$('#homeBtn').onclick=$('#homeTitle').onclick=()=>{if(!Timer.id||confirm('Uscire dal gioco in corso?'))home()};
+
+// ================= PICTIONARY =================
+const P=load('pictCfg',{teams:['Squadra Rossa','Squadra Blu'],time:60,target:15,d1:true,d2:true,d3:true,allplay:true,chal:true,mix:false});
+const MODES={draw:'✏️ DISEGNA',mime:'🎭 MIMA (niente parole!)',talk:'🗣️ DESCRIVI (senza dire la parola)'};
+const CHALLENGES=['Con la mano sbagliata','A occhi chiusi','Senza mai staccare la penna dal foglio','Massimo 10 tratti','Solo cerchi, quadrati e linee dritte','Solo puntini','Tenendo la penna col pugno chiuso','Con il foglio sopra la testa','Disegno grande quanto un francobollo','Il disegnatore non può muovere il foglio né parlare, nemmeno sì/no'];
+let G;
+function pictSetup(){render(`<h2>🎨 Pictionary</h2>${rules(`<ol><li>Dividetevi in squadre. A turno una squadra sceglie un disegnatore.</li><li>Il disegnatore guarda la parola di nascosto e preme <b>Via!</b></li><li>Disegna sul foglio: niente lettere, numeri o parole. Si può fare solo sì/no con la testa.</li><li>Se la squadra indovina prima che scada il tempo, premi <b>Indovinata!</b> Punti = stelle della parola (1-3).</li><li><b>⚡ All Play</b>: tutte le squadre disegnano contemporaneamente, il punto va a chi indovina per primo.</li><li><b>🎲 Sfida speciale</b>: il disegnatore ha un handicap, ma i punti valgono doppio.</li><li>Tempo scaduto? Le altre squadre possono “rubare” con un tentativo a testa (+1).</li></ol>`)}
+<div class="card"><h3>Squadre</h3><div id="teams"></div><button class="btn sm ghost" onclick="if(P.teams.length<6){P.teams.push('Squadra '+(P.teams.length+1));drawTeams()}">+ Aggiungi squadra</button></div>
+<div class="card"><h3>Tempo per turno</h3>${seg(P,'time',[30,45,60,90,120],fmtS)}
+<h3>Punti per vincere</h3>${seg(P,'target',[10,15,20,30,50])}
+<h3>Difficoltà parole</h3>${toggle(P,'d1','★ Facili','Animali, oggetti, cibo, luoghi, veicoli…')}${toggle(P,'d2','★★ Medie','Azioni, personaggi, sport, tecnologia')}${toggle(P,'d3','★★★ Difficili','Concetti, modi di dire, film e personaggi famosi')}
+<h3 style="margin-top:14px">Extra</h3>${toggle(P,'allplay','⚡ All Play','Ogni tanto tutte le squadre giocano insieme')}${toggle(P,'chal','🎲 Sfide speciali','Occhi chiusi, mano sbagliata… punti doppi')}${toggle(P,'mix','🎭 Modalità mista','A volte invece di disegnare si mima o si descrive')}</div>
+<button class="btn big" onclick="pictStart()">Inizia partita ▶</button>`);bindSeg(P);bindTg(P);drawTeams()}
+function drawTeams(){$('#teams').innerHTML=P.teams.map((t,i)=>`<div class="team"><span class="dot" style="background:${COL[i]}"></span><input type="text" value="${esc(t)}" oninput="P.teams[${i}]=this.value">${P.teams.length>2?`<button onclick="P.teams.splice(${i},1);drawTeams()">✕</button>`:''}</div>`).join('')}
+function pictStart(){P.teams=P.teams.map((t,i)=>t.trim()||'Squadra '+(i+1));if(!P.d1&&!P.d2&&!P.d3)P.d1=true;save('pictCfg',P);G={scores:P.teams.map(()=>0),cur:0};keepAwake();pictReady()}
+const diffs=()=>[P.d1&&1,P.d2&&2,P.d3&&3].filter(Boolean);
+const scoreBar=()=>`<div class="scores">${P.teams.map((t,i)=>`<div class="sc ${i===G.cur?'on':''}" style="--c:${COL[i]}"><span>${esc(t)}</span><b>${G.scores[i]}</b></div>`).join('')}</div>`;
+function pictReady(){
+ G.all=P.allplay&&P.teams.length>1&&Math.random()<.18;G.swap=1;
+ G.mode=P.mix?pick(['draw','draw','draw','mime','talk']):'draw';
+ G.ch=P.chal&&!G.all&&G.mode==='draw'&&Math.random()<.22?pick(CHALLENGES):null;
+ G.word=drawWord(diffs());
+ render(`${scoreBar()}<div class="center"><div class="pill" style="background:${COL[G.cur]}">Tocca a ${esc(P.teams[G.cur])}</div>
+ ${G.all?'<div class="allplay">⚡ ALL PLAY! ⚡<small>Ogni squadra manda un disegnatore: guardano tutti insieme la parola e disegnano contemporaneamente. Vince chi indovina per primo!</small></div>':''}
+ <p class="muted" style="font-size:18px">Chi ${G.mode==='draw'?'disegna':G.mode==='mime'?'mima':'descrive'} prende il telefono.<br>Gli altri NON guardano! 🙈</p>
+ <button class="btn big" onclick="pictReveal()">👀 Mostra la parola</button></div>`)}
+function pictReveal(){render(`${scoreBar()}<div class="center"><div class="mode">${MODES[G.mode]}</div>${wordCard(G.word)}
+ ${G.ch?`<div class="chal">🎲 Sfida: <b>${G.ch}</b><small>Punti doppi se indovinata!</small></div>`:''}
+ <p class="muted">Vale <b>${pts()}</b> punt${pts()>1?'i':'o'}</p>
+ <div class="row">${G.swap?'<button class="btn ghost" onclick="G.swap=0;G.word=drawWord(diffs());pictReveal()">🔄 Cambia parola</button>':''}<button class="btn" onclick="pictPlay()">▶ Via!</button></div></div>`)}
+const pts=()=>G.word.d*(G.ch?2:1);
+function pictPlay(){render(`${scoreBar()}<div class="center">${G.all?'<div class="allplay sm">⚡ ALL PLAY</div>':''}<div class="mode">${MODES[G.mode]}</div>${G.ch?`<div class="muted">🎲 ${G.ch}</div>`:''}${timerHTML()}
+ <button class="btn big ok" onclick="pictGuessed()">✅ Indovinata!</button>
+ <div class="row">${pauseBtn()}<button class="btn ghost" onclick="Timer.stop();buzz();pictTimeUp()">🏳 Arrenditi</button></div>
+ <details class="peek"><summary>👁 Rivedi la parola (solo chi disegna!)</summary>${wordCard(G.word)}</details></div>`);Timer.start(P.time,pictTimeUp)}
+function pictGuessed(){Timer.stop();ding();if(G.all){render(`${scoreBar()}<div class="center"><h2>Chi ha indovinato per primo?</h2>${wordCard(G.word)}${P.teams.map((t,i)=>`<button class="btn big" style="background:${COL[i]};color:#fff" onclick="pictAward(${i},pts())">${esc(t)}</button>`).join('')}</div>`)}else pictAward(G.cur,pts())}
+function pictAward(i,p){G.scores[i]+=p;render(`${scoreBar()}<div class="center"><div class="big-emoji">🎉</div><h2>+${p} a ${esc(P.teams[i])}!</h2>${wordCard(G.word)}<button class="btn big" onclick="pictNext()">Prossimo turno ➜</button></div>`)}
+function pictTimeUp(){const others=P.teams.map((t,i)=>i).filter(i=>i!==G.cur);
+ render(`${scoreBar()}<div class="center"><div class="big-emoji">⏰</div><h2>Tempo scaduto!</h2><p class="muted">La parola era:</p>${wordCard(G.word)}
+ ${!G.all&&others.length?`<p>Un’altra squadra ruba il punto? <span class="muted">(un tentativo a testa)</span></p>${others.map(i=>`<button class="btn big" style="background:${COL[i]};color:#fff" onclick="pictAward(${i},1)">🦹 ${esc(P.teams[i])} +1</button>`).join('')}`:''}
+ <button class="btn big ghost" onclick="pictNext()">Nessuno, prossimo turno ➜</button></div>`)}
+function pictNext(){const max=Math.max(...G.scores);if(max>=P.target)return pictWin();G.cur=(G.cur+1)%P.teams.length;pictReady()}
+function pictWin(){const order=P.teams.map((t,i)=>i).sort((a,b)=>G.scores[b]-G.scores[a]);ding();setTimeout(ding,400);
+ render(`<div class="center"><div class="big-emoji">🏆</div><h2>Vince ${esc(P.teams[order[0]])}!</h2><div class="rank">${order.map((i,k)=>`<div style="--c:${COL[i]}"><span>${['🥇','🥈','🥉'][k]||'🍺'} ${esc(P.teams[i])}</span><b>${G.scores[i]}</b></div>`).join('')}</div>
+ <p class="muted">Chi ha perso offre il prossimo giro 🍻</p><button class="btn big" onclick="pictStart()">🔁 Rivincita</button><button class="btn big ghost" onclick="home()">Menu</button></div>`)}
+
+// ================= TELEFONO DISEGNATO =================
+const TL=load('teleCfg',{players:6,draw:60,write:30});
+const SOGG=['Un pinguino','Una nonna','Un astronauta','Un gatto','Il tuo capo','Un vampiro','Un dinosauro','Babbo Natale','Un pirata','Una mucca','Un robot','Un unicorno','Un barista','Un criceto','Una giraffa','Un ninja','Un fantasma','Un poliziotto','Una sirena','Un pizzaiolo','Un alieno','Un orso','Un cavaliere','Uno scheletro','Un polpo','Una suora','Un cowboy','Un pagliaccio','Una lumaca','Un mago'];
+const AZ=['che fa yoga','che balla la breakdance','che mangia una pizza gigante','che fa surf','che guida un trattore','che beve una birra','che scappa da un’ape','che dipinge un quadro','che fa una proposta di matrimonio','che suona la chitarra elettrica','che fa il bagno nella vasca','che pesca un pesce enorme','che vola con un ombrello','che litiga con un piccione','che si fa un selfie','che cucina gli spaghetti','che dorme sull’amaca','che scia','che gioca a scacchi','che si arrampica','che piange disperato','che canta al karaoke','che porta a spasso un coccodrillo','che fa le flessioni','che si tuffa','che fa un tatuaggio','che munge una mucca','che fa il DJ','che taglia i capelli a un leone','che spinge una macchina'];
+const LUO=['in birreria','sulla Luna','in spiaggia','sul tetto di casa','in ascensore','dentro un vulcano','al supermercato','sotto la doccia','in discoteca','in cima alla Torre Eiffel','nel deserto','in un igloo','al Colosseo','in palestra','nella giungla','su un treno','in ufficio','a un matrimonio','in fondo al mare','dentro un frigorifero','su una nave pirata','al circo','in chiesa','sulle montagne russe','in mezzo al traffico'];
+const phrase=()=>`${pick(SOGG)} ${pick(AZ)} ${pick(LUO)}`;
+let TG;
+function teleSetup(){render(`<h2>📞 Telefono Disegnato</h2>${rules(`<ol><li>Ognuno prende un foglio (meglio un blocchetto o un foglio piegato a fisarmonica).</li><li>L’app dà a ogni giocatore una frase segreta: scrivila in cima al tuo foglio.</li><li>Passa il foglio a sinistra. Ora <b>disegna</b> la frase che leggi, poi piega il foglio per nascondere la frase: si vede solo il tuo disegno.</li><li>Passa. Il prossimo <b>scrive</b> cosa pensa rappresenti il disegno e piega per nasconderlo.</li><li>Avanti così, alternando disegno e scrittura, finché ogni foglio torna al proprietario.</li><li>Alla fine leggete i fogli dall’inizio: risate garantite.</li></ol>`)}
+<div class="card"><h3>Giocatori</h3>${seg(TL,'players',[3,4,5,6,7,8,9,10])}<h3>Tempo per disegnare</h3>${seg(TL,'draw',[30,45,60,90])}<h3>Tempo per scrivere</h3>${seg(TL,'write',[20,30,45])}</div>
+<button class="btn big" onclick="teleStart()">Inizia ▶</button>`,1);bindSeg(TL)}
+function teleStart(){save('teleCfg',TL);keepAwake();TG={p:0,round:0,rounds:TL.players-1};teleGive()}
+function teleGive(){if(TG.p>=TL.players)return teleRound();render(`<div class="center"><h2>Frasi segrete</h2><p class="muted">Passa il telefono al</p><div class="pill" style="background:${COL[TG.p%6]}">Giocatore ${TG.p+1}</div><p>Gli altri non sbirciano! 🙈</p><button class="btn big" onclick="teleShow()">👀 Vedi la tua frase</button></div>`)}
+function teleShow(){render(`<div class="center"><p class="muted">Giocatore ${TG.p+1}, scrivi in cima al foglio:</p><div class="word"><div class="phrase">${esc(phrase())}</div></div><button class="btn ghost sm" onclick="teleShow()">🔄 Un’altra</button><button class="btn big" onclick="TG.p++;teleGive()">Fatto, nascondi e passa ➜</button></div>`)}
+function teleRound(){TG.round++;if(TG.round>TG.rounds)return render(`<div class="center"><div class="big-emoji">🤣</div><h2>Fine! Svelate i fogli</h2><p>Ognuno riprende il proprio foglio e lo legge dall’inizio, passaggio per passaggio.</p><p class="muted">Votate il disegno peggiore e la frase più assurda!</p><button class="btn big" onclick="teleStart()">🔁 Nuova partita</button><button class="btn big ghost" onclick="home()">Menu</button></div>`);
+ const draw=TG.round%2===1;
+ render(`<div class="center"><p class="muted">Passata ${TG.round} di ${TG.rounds}</p><h2>➡ Passate il foglio a sinistra</h2><div class="big-emoji">${draw?'✏️':'📝'}</div><h2>${draw?'DISEGNA la frase che leggi':'SCRIVI cosa rappresenta il disegno'}</h2><p class="muted">Poi piega il foglio per coprire ${draw?'la frase':'il disegno'}.</p><button class="btn big" onclick="teleGo(${draw})">▶ Via!</button></div>`)}
+function teleGo(draw){render(`<div class="center"><div class="mode">${draw?'✏️ DISEGNATE!':'📝 SCRIVETE!'}</div><p class="muted">Passata ${TG.round} di ${TG.rounds}</p>${timerHTML()}<div class="row">${pauseBtn()}<button class="btn ghost" onclick="Timer.stop();teleDone()">⏭ Tutti finito</button></div></div>`);Timer.start(draw?TL.draw:TL.write,teleDone)}
+function teleDone(){render(`<div class="center"><div class="big-emoji">✋</div><h2>Penne giù!</h2><p>Piegate il foglio e passatelo a sinistra.</p><button class="btn big" onclick="teleRound()">Prossima passata ➜</button></div>`)}
+
+// ================= ARTISTA IMPOSTORE =================
+const IM=load('impCfg',{players:5,imps:1,easy:true});
+let IG;
+function impSetup(){render(`<h2>🕵️ Artista Impostore</h2>${rules(`<ol><li>Passatevi il telefono: tutti vedono la stessa parola segreta… tranne l’<b>impostore</b>, che vede solo la categoria.</li><li>Usate <b>un unico foglio</b>. A turno, ognuno fa <b>un solo tratto</b> senza staccare la penna (penne di colori diversi se le avete!). Si fanno 2 giri.</li><li>Il tratto deve far capire agli altri che conosci la parola… ma senza farla capire all’impostore!</li><li>Al 3, tutti indicano chi pensano sia l’impostore.</li><li>Se l’impostore NON viene scoperto vince lui. Se viene scoperto, può ancora vincere indovinando la parola!</li></ol>`)}
+<div class="card"><h3>Giocatori</h3>${seg(IM,'players',[3,4,5,6,7,8,9,10])}<h3>Impostori</h3>${seg(IM,'imps',[1,2])}${toggle(IM,'easy','Solo parole facili e medie','Consigliato: le parole difficili sono quasi impossibili')}</div>
+<button class="btn big" onclick="impStart()">Inizia ▶</button>`);bindSeg(IM);bindTg(IM)}
+function impStart(){save('impCfg',IM);const n=IM.players;IG={p:0,word:drawWord(IM.easy?[1,2]:[1,2,3]),imps:shuffle([...Array(n).keys()]).slice(0,Math.min(IM.imps,n-2)),first:rnd(n)};impPass()}
+function impPass(){if(IG.p>=IM.players)return impDraw();render(`<div class="center"><h2>Passa il telefono al</h2><div class="pill" style="background:${COL[IG.p%6]}">Giocatore ${IG.p+1}</div><p class="muted">Nessun altro guarda! 🙈</p><button class="btn big" onclick="impShow()">👀 Vedi il tuo ruolo</button></div>`)}
+function impShow(){const imp=IG.imps.includes(IG.p);render(`<div class="center">${imp?`<div class="big-emoji">🕵️</div><div class="chal" style="font-size:26px;font-weight:900">SEI L’IMPOSTORE!<small>Categoria: ${IG.word.e} ${esc(IG.word.cat)}<br>Bluffa e cerca di capire la parola!</small></div>`:`<p class="muted">La parola segreta è</p>${wordCard(IG.word)}`}<button class="btn big" onclick="IG.p++;impPass()">Ho visto, nascondi e passa ➜</button></div>`)}
+function impDraw(){render(`<div class="center"><div class="big-emoji">✏️</div><h2>Tutti al foglio!</h2><p style="font-size:18px">Categoria: <b>${IG.word.e} ${esc(IG.word.cat)}</b></p><p>Comincia il <b>Giocatore ${IG.first+1}</b>, poi in senso orario.<br>Un tratto a testa, 2 giri.</p><button class="btn big" onclick="impVote()">🗳 Abbiamo finito, votiamo</button></div>`)}
+function impVote(){render(`<div class="center"><div class="big-emoji">👉</div><h2>Al 3 indicate l’impostore!</h2><p class="muted">Se il più votato è un impostore, ha un ultimo tentativo per indovinare la parola.</p><button class="btn big" onclick="impReveal()">🎭 Svela</button></div>`)}
+function impReveal(){render(`<div class="center"><h2>${IG.imps.length>1?'Gli impostori erano':'L’impostore era'}</h2>${IG.imps.map(i=>`<div class="pill" style="background:${COL[i%6]}">🕵️ Giocatore ${i+1}</div>`).join(' ')}<p class="muted">La parola era</p>${wordCard(IG.word)}<button class="btn big" onclick="impStart()">🔁 Nuova parola</button><button class="btn big ghost" onclick="home()">Menu</button></div>`)}
+
+// ================= NOMI COSE CITTÀ =================
+const NC=load('nccCfg',{mode:'classico',time:120,n:6});
+const NC_CLASSIC=['Nomi','Cose','Città','Animali','Frutta e verdura','Mestieri'];
+const NC_POOL=['Film','Cantanti','Marche','Cibi','Sport','Calciatori','Personaggi famosi','Cose in cucina','Parti del corpo','Nazioni','Fiumi, laghi e mari','Scuse per arrivare in ritardo','Cose che trovi in birreria','Cose che puzzano','Cose rosse','Superpoteri','Videogiochi','Serie TV','Squadre di calcio','Cocktail e bevande','Strumenti musicali','Vestiti','Mezzi di trasporto','Piatti italiani','Cose che fanno rumore','Nomi per un cane','Cose che si rompono','Parole in inglese','Verbi','Cose che fai in vacanza','Cose in valigia','Regali brutti','Cose che fanno paura','Dolci','Formaggi','Personaggi dei cartoni','Città del mondo','Cose in bagno','Hobby','Cose che non diresti mai a tua madre','Nomi da supereroe','Cose che si trovano in tasca','Insulti simpatici','Cose che ti porti su un’isola deserta','Parole che fanno ridere','Malattie','Fiori e piante','Cose rotonde','Cose che si mangiano a colazione','Lavori pagati male','Motivi per lasciare qualcuno','Cose da fare a Capodanno','Personaggi storici','Canzoni','Cose che costano troppo'];
+const LETTERS='ABCDEFGILMNOPRSTUVZ'.split('');
+let NG={usedL:[]};
+function nccSetup(){render(`<h2>🔤 Nomi, Cose, Città</h2>${rules(`<ol><li>Ognuno disegna una tabella con una colonna per categoria.</li><li>Esce una lettera: scrivete una parola per ogni categoria che inizi con quella lettera.</li><li>Il primo che finisce tutte le colonne grida <b>STOP!</b> (o finisce il tempo) e si posano le penne.</li><li>Punti: <b>10</b> per risposta unica, <b>5</b> se qualcun altro ha la stessa, <b>0</b> se vuota o sbagliata.</li></ol>`)}
+<div class="card"><h3>Categorie</h3>${seg(NC,'mode',['classico','pazze','misto'],v=>({classico:'Classiche',pazze:'Pazze 🤪',misto:'Mix'})[v])}<h3>Quante categorie (pazze/mix)</h3>${seg(NC,'n',[5,6,8,10])}<h3>Tempo</h3>${seg(NC,'time',[60,90,120,180,0],fmtS)}</div>
+<button class="btn big" onclick="nccRound()">Estrai la lettera ▶</button>`);bindSeg(NC)}
+function nccRound(){save('nccCfg',NC);keepAwake();let free=LETTERS.filter(l=>!NG.usedL.includes(l));if(!free.length){NG.usedL=[];free=LETTERS}const L=pick(free);NG.usedL.push(L);
+ const cats=NC.mode==='classico'?NC_CLASSIC:NC.mode==='pazze'?shuffle(NC_POOL).slice(0,NC.n):[...shuffle(NC_CLASSIC).slice(0,Math.ceil(NC.n/2)),...shuffle(NC_POOL).slice(0,Math.floor(NC.n/2))];
+ render(`<div class="center"><div class="letter" id="L">?</div><div class="cats">${cats.map(c=>`<div>${esc(c)}</div>`).join('')}</div><div id="tw"></div></div>`);
+ let k=0;const iv=setInterval(()=>{$('#L').textContent=pick(LETTERS);beep(400+k*30,.04);if(++k>18){clearInterval(iv);$('#L').textContent=L;ding();
+  $('#tw').innerHTML=`${NC.time?timerHTML():'<p class="muted">Tempo libero: chi finisce grida STOP!</p>'}<button class="btn big bad" onclick="Timer.stop();buzz();nccStop()">✋ STOP!</button>${NC.time?`<div class="row">${pauseBtn()}</div>`:''}`;
+  if(NC.time)Timer.start(NC.time,nccStop)}},70)}
+function nccStop(){render(`<div class="center"><div class="big-emoji">✋</div><h2>Penne giù!</h2><p>Leggete le risposte categoria per categoria:</p><div class="card" style="text-align:left;font-size:18px">🟢 Risposta unica: <b>10</b><br>🟡 Uguale a un altro: <b>5</b><br>🔴 Vuota o inventata: <b>0</b></div><button class="btn big" onclick="nccRound()">Nuova lettera ▶</button><button class="btn big ghost" onclick="nccSetup()">Impostazioni</button></div>`)}
+
+// ================= UNA PAROLA SOLA =================
+const OC=load('oneCfg',{cards:13,time:60,hard:false});
+let OG;
+function oneSetup(){render(`<h2>☝️ Una Parola Sola</h2>${rules(`<ol><li>Gioco cooperativo: si vince o si perde tutti insieme.</li><li>A turno uno è l’<b>indovino</b>: si gira o chiude gli occhi.</li><li>Gli altri vedono la parola e ognuno scrive di nascosto <b>un indizio di una sola parola</b> sul proprio foglio.</li><li>Si confrontano gli indizi (l’indovino ancora non guarda): quelli <b>uguali o quasi uguali si eliminano</b>!</li><li>L’indovino vede gli indizi rimasti e ha <b>un solo tentativo</b>.</li><li>Giusta = +1. Sbagliata = perdete anche la carta successiva. Si può passare.</li></ol>`)}
+<div class="card"><h3>Numero di carte</h3>${seg(OC,'cards',[8,13,20])}<h3>Tempo per scrivere</h3>${seg(OC,'time',[30,60,90,0],fmtS)}${toggle(OC,'hard','Includi parole difficili','Concetti, modi di dire, film…')}</div>
+<button class="btn big" onclick="oneStart()">Inizia ▶</button>`);bindSeg(OC);bindTg(OC)}
+function oneStart(){save('oneCfg',OC);keepAwake();OG={left:OC.cards,score:0};oneTurn()}
+const oneHead=()=>`<p class="muted center">Carte rimaste: <b>${OG.left}</b> · Indovinate: <b>${OG.score}</b></p>`;
+function oneTurn(){if(OG.left<=0)return oneEnd();OG.word=drawWord(OC.hard?[1,2,3]:[1,2]);render(`${oneHead()}<div class="center"><div class="big-emoji">🙈</div><h2>L’indovino chiude gli occhi</h2><p class="muted">Tutti gli altri guardano la parola.</p><button class="btn big" onclick="oneShow()">👀 Mostra la parola</button></div>`)}
+function oneShow(){render(`${oneHead()}<div class="center">${wordCard(OG.word)}<p>Scrivete <b>un indizio di una sola parola</b>.<br><span class="muted">Niente derivati, niente traduzioni, niente parole inventate.</span></p>${OC.time?timerHTML():''}<button class="btn big" onclick="Timer.stop();oneCompare()">✍️ Abbiamo scritto tutti</button></div>`);if(OC.time)Timer.start(OC.time,oneCompare)}
+function oneCompare(){render(`${oneHead()}<div class="center"><div class="big-emoji">⚔️</div><h2>Confrontate gli indizi</h2><p>Mostratevi i fogli (l’indovino NON guarda): gli indizi <b>uguali o simili si eliminano</b>.</p><button class="btn big" onclick="oneGuess()">Fatto: l’indovino apre gli occhi</button></div>`)}
+function oneGuess(){render(`${oneHead()}<div class="center"><div class="big-emoji">🤔</div><h2>Indovino, un solo tentativo!</h2><p class="muted">Leggi gli indizi rimasti e dì la tua parola ad alta voce.</p><button class="btn big ok" onclick="ding();oneRes(1)">✅ Giusta!</button><button class="btn big bad" onclick="buzz();oneRes(-1)">❌ Sbagliata</button><button class="btn big ghost" onclick="oneRes(0)">🤐 Passo</button></div>`)}
+function oneRes(r){OG.left--;if(r>0)OG.score++;if(r<0&&OG.left>0)OG.left--;render(`${oneHead()}<div class="center"><h2>${r>0?'🎉 Bravi!':r<0?'💥 Peccato! Perdete anche la prossima carta':'🤐 Carta scartata'}</h2><p class="muted">La parola era</p>${wordCard(OG.word)}<p>Passa il ruolo di indovino al giocatore a sinistra.</p><button class="btn big" onclick="oneTurn()">Prossima carta ➜</button></div>`)}
+function oneEnd(){const s=OG.score,n=OC.cards,p=s/n;const msg=p>=1?'Perfetto! Telepatia pura 🧠':p>=.85?'Incredibile, fate paura!':p>=.65?'Ottimo lavoro di squadra!':p>=.45?'Niente male, ma si può fare di meglio':'Un altro giro di birre e riprovate 🍺';
+ render(`<div class="center"><div class="big-emoji">🏁</div><h2>${s} / ${n}</h2><p style="font-size:20px">${msg}</p><button class="btn big" onclick="oneStart()">🔁 Rigioca</button><button class="btn big ghost" onclick="home()">Menu</button></div>`)}
+
+// ================= SINTONIA =================
+const SPECTRA=[['Freddo','Caldo'],['Brutto','Bello'],['Sopravvalutato','Sottovalutato'],['Inutile','Utile'],['Noioso','Divertente'],['Economico','Costoso'],['Sano','Malsano'],['Da sfigati','Da fighi'],['Triste','Felice'],['Piccolo','Grande'],['Lento','Veloce'],['Morbido','Duro'],['Innocuo','Pericoloso'],['Facile','Difficile'],['Moda passeggera','Classico senza tempo'],['Da fare da soli','Da fare in compagnia'],['Puzza','Profuma'],['Lo odio','Lo adoro'],['Raro','Comune'],['Fantasia','Realtà'],['Ordinato','Caotico'],['Da nerd','Da sportivo'],['Per bambini','Per adulti'],['Film peggiore','Film migliore'],['Lavoro peggiore','Lavoro dei sogni'],['Superpotere inutile','Superpotere fantastico'],['Animale domestico pessimo','Animale domestico perfetto'],['Snack da birreria pessimo','Snack da birreria perfetto'],['Leggero','Pesante'],['Legale','Illegale'],['Poco romantico','Super romantico'],['Antico','Moderno'],['Sopportabile','Insopportabile'],['Sconosciuto','Famosissimo'],['Silenzioso','Rumoroso'],['Per niente italiano','Italianissimo'],['Rilassante','Stressante'],['Stupido','Geniale'],['Sicuro','Rischioso'],['Bello da guardare','Bello da fare'],['Primo appuntamento disastroso','Primo appuntamento perfetto'],['Cibo da colazione','Cibo da cena'],['Debole','Forte'],['Cosa da maschi','Cosa da femmine'],['Si fa di giorno','Si fa di notte'],['Sexy','Per niente sexy'],['Ti fa venire sete','Ti toglie la sete'],['Vizio','Virtù'],['Talento inutile','Talento utile'],['Normale','Strano'],['Canzone da funerale','Canzone da festa'],['Regalo pessimo','Regalo perfetto']];
+const SC=load('sintCfg',{time:30});
+let SG;
+const specColor=i=>`hsl(${210-i*21},75%,${45+Math.abs(5-i)*2}%)`;
+function specHTML(s,t,show){return `<div class="ends"><span>⬅ ${esc(s[0])}</span><span>${esc(s[1])} ➡</span></div><div class="spectrum">${[...Array(11).keys()].map(i=>`<div style="background:${specColor(i)}" class="${show&&i===t?'t':show&&Math.abs(i-t)<=2?'n':''}">${i}</div>`).join('')}</div>`}
+function sintSetup(){render(`<h2>📡 Sintonia</h2>${rules(`<ol><li>A turno uno è il <b>Sintonizzatore</b>: vede una scala tra due estremi (es. <i>Freddo ↔ Caldo</i>) e un numero segreto da 0 a 10.</li><li>Dice ad alta voce <b>un indizio</b> (una cosa, una persona, un film…) che secondo lui sta esattamente in quel punto della scala. Es: scala Freddo-Caldo, numero 8 → “una tazza di tè”.</li><li>Tutti gli altri scrivono sul foglio il numero che pensano.</li><li>Punti: <b>4</b> se esatto, <b>3</b> se di 1 lontano, <b>2</b> se di 2. Il Sintonizzatore prende 1 punto per ogni giocatore che fa 3 o più.</li></ol>`)}
+<div class="card"><h3>Tempo per rispondere</h3>${seg(SC,'time',[20,30,45,0],fmtS)}</div><button class="btn big" onclick="sintTurn()">Inizia ▶</button>`);bindSeg(SC)}
+function sintTurn(){save('sintCfg',SC);keepAwake();SG={s:pick(SPECTRA),t:rnd(11)};render(`<div class="center"><div class="big-emoji">📡</div><h2>Il Sintonizzatore prende il telefono</h2><p class="muted">Gli altri non guardano!</p><button class="btn big" onclick="sintShow()">👀 Vedi scala e numero</button></div>`)}
+function sintShow(){render(`<div class="center">${specHTML(SG.s,SG.t,true)}<div class="letter">${SG.t}</div><p>Pensa a un indizio che stia a <b>${SG.t}</b> sulla scala<br><b>${esc(SG.s[0])} ↔ ${esc(SG.s[1])}</b></p><button class="btn big" onclick="sintGuess()">🙈 Nascondi e dì l’indizio</button></div>`)}
+function sintGuess(){render(`<div class="center"><h2>Che numero è?</h2>${specHTML(SG.s,-9,false)}<p>Ascoltate l’indizio e scrivete sul foglio un numero da 0 a 10.</p>${SC.time?timerHTML():''}<button class="btn big" onclick="Timer.stop();sintReveal()">🎯 Svela il numero</button></div>`);if(SC.time)Timer.start(SC.time,()=>{})}
+function sintReveal(){ding();render(`<div class="center">${specHTML(SG.s,SG.t,true)}<div class="letter">${SG.t}</div><div class="card" style="text-align:left;font-size:18px">🎯 Esatto: <b>4</b> · ±1: <b>3</b> · ±2: <b>2</b><br>📡 Sintonizzatore: +1 per ogni giocatore con 3+</div><button class="btn big" onclick="sintTurn()">Prossimo Sintonizzatore ➜</button></div>`)}
+
+home();
+</script>
+</body>
+</html>
