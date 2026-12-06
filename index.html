@@ -169,7 +169,7 @@ function pictReady(){
  ${G.all?'<div class="allplay">⚡ ALL PLAY! ⚡<small>Ogni squadra manda un disegnatore: guardano tutti insieme la parola e disegnano contemporaneamente. Vince chi indovina per primo!</small></div>':''}
  <p class="muted" style="font-size:18px">Chi ${G.mode==='draw'?'disegna':G.mode==='mime'?'mima':'descrive'} prende il telefono.<br>Gli altri NON guardano! 🙈</p>
  <button class="btn big" onclick="pictReveal()">👀 Mostra la parola</button></div>`)}
-function pictReveal(){render(`${scoreBar()}<div class="center"><div class="mode">${MODES[G.mode]}</div>${wordCard(G.word)}
+function pictReveal(){render(`${scoreBar()}<div class="center">${G.all?'<div class="allplay sm">⚡ ALL PLAY</div>':''}<div class="mode">${MODES[G.mode]}</div>${wordCard(G.word)}
  ${G.ch?`<div class="chal">🎲 Sfida: <b>${G.ch}</b><small>Punti doppi se indovinata!</small></div>`:''}
  <p class="muted">Vale <b>${pts()}</b> punt${pts()>1?'i':'o'}</p>
  <div class="row">${G.swap?'<button class="btn ghost" onclick="G.swap=0;G.word=drawWord(diffs());pictReveal()">🔄 Cambia parola</button>':''}<button class="btn" onclick="pictPlay()">▶ Via!</button></div></div>`)}
