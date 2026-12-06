@@ -155,7 +155,7 @@ add({s:'bluff',t:'Lupus in Tabula',e:'🐺',c:'#6a4c93',d:'Lupi, veggente e cont
 add({s:'bluff',t:'La Spia',e:'🕶️',c:'#ff595e',d:'Tutti sanno il luogo, tranne uno. Smascheralo!',f:spySetup});
 add({s:'pub',t:'Domande da Pub',e:'🍻',c:'#ffca3a',d:'Non ho mai, Chi è più probabile, Preferiresti.',f:pubSetup});
 add({s:'pub',t:'20 Domande',e:'❓',c:'#ff8fab',d:'Sì, no, forse: indovina in 20 domande.',f:tqSetup});
-Object.assign(window,{capPrep,capIdeas,capStart,capTurn,capGo,capEnd,capRoundIntro,dizTurn,dizWrite,dizVote,dizReveal,lupStart,lupShow,lupPass,lupNight,lupDay,lupVote,cnStart,cnTap,cnPass,cnDraw,spyStart,spyShow,spyPass,spyEnd,spyReveal,pubCard,pubSetup,cadStart,cadGo,cadNext,tqStart,tqShow,tqPlay,tqAns,tqEnd,CG:undefined});
+Object.assign(window,{capSetup,dizSetup,lupSetup,cnSetup,spySetup,cadSetup,tqSetup,LP,SY,CP,CD,capPrep,capIdeas,capStart,capTurn,capGo,capEnd,capRoundIntro,dizTurn,dizWrite,dizVote,dizReveal,lupStart,lupShow,lupPass,lupNight,lupDay,lupVote,cnStart,cnTap,cnPass,cnDraw,spyStart,spyShow,spyPass,spyEnd,spyReveal,pubCard,pubSetup,cadStart,cadGo,cadNext,tqStart,tqShow,tqPlay,tqAns,tqEnd});
 Object.defineProperty(window,'CG',{get:()=>CG,configurable:true});
 Object.defineProperty(window,'CN',{get:()=>CN,configurable:true});
 Object.defineProperty(window,'LG',{get:()=>LG,configurable:true});
