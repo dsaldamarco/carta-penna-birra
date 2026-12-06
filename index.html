@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffca3a">
 <title>Carta, Penna & Birra</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍺</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -133,6 +134,22 @@ details.rules li{margin:6px 0}
 .pawnrow span{font-size:40px;width:68px;height:68px;border-radius:50%;border:4px solid var(--ink);display:grid;place-items:center;box-shadow:3px 3px 0 var(--ink);animation:bob2 1.2s ease-in-out infinite}
 .pawnrow span:nth-child(2n){animation-delay:.3s}
 .turnbar{border:var(--bd);border-radius:18px;padding:10px 14px;font:600 22px Fredoka;box-shadow:var(--sh);margin-bottom:4px}
+/* --- 3D, carta casella, conto alla rovescia --- */
+.board3d{position:relative;width:100%;aspect-ratio:1/1.12;margin:14px 0 10px;border:4px solid var(--ink);border-radius:26px;box-shadow:6px 6px 0 var(--ink);overflow:hidden;background:linear-gradient(180deg,#bde7ff 0%,#e8f6ff 45%,#fff6e5 100%)}
+.ovl{position:fixed;inset:0;z-index:40;background:rgba(31,26,46,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;place-items:center;padding:24px;animation:fadein .2s ease;transition:opacity .2s}
+.ovl.out{opacity:0}
+@keyframes fadein{from{opacity:0}}
+.lcard{width:min(340px,100%);background:var(--cc);border:5px solid var(--ink);border-radius:30px;box-shadow:8px 8px 0 var(--ink);padding:20px 18px 8px;text-align:center;animation:flipin .65s cubic-bezier(.3,1.35,.5,1);background-image:radial-gradient(rgba(255,255,255,.35) 2px,transparent 2.5px);background-size:20px 20px}
+@keyframes flipin{0%{transform:perspective(900px) rotateY(180deg) scale(.4);opacity:0}50%{opacity:1}100%{transform:perspective(900px) rotateY(0) scale(1)}}
+.lc-top{display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:99px;padding:3px 16px;font:700 15px Fredoka;letter-spacing:2px;text-transform:uppercase;box-shadow:2px 2px 0 var(--ink)}
+.lc-ic{width:128px;height:128px;margin:16px auto 10px;background:#fff;border:5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:70px;box-shadow:5px 5px 0 var(--ink);animation:pop .6s .25s cubic-bezier(.3,1.6,.6,1) both}
+.lc-name{font:700 32px/1.1 Fredoka}
+.lcard p{font-weight:800;margin:8px 4px 10px}
+.lc-ap{background:repeating-linear-gradient(-45deg,#ffca3a 0 14px,#ffe08a 14px 28px);border:3px solid var(--ink);border-radius:14px;padding:8px;font:600 17px Fredoka;margin-bottom:4px}
+.lcard .btn{background:#fff}
+.ovl.cd{background:rgba(31,26,46,.35)}
+.cdn{font:700 clamp(110px,38vw,170px)/1 Fredoka;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:7px 7px 0 var(--ink);animation:pop .45s cubic-bezier(.3,1.6,.6,1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .confetti{position:fixed;top:-20px;font-size:26px;z-index:50;animation:fall linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
@@ -199,6 +216,15 @@ const pauseBtn=()=>`<button class="btn ghost" onclick="this.textContent=Timer.pa
 function render(h){app.innerHTML=h;window.scrollTo(0,0)}
 function theme(c){document.documentElement.style.setProperty('--g',c);document.querySelector('meta[name=theme-color]').content=c}
 
+const BT_DESC={O:'Cose che si toccano: oggetti, cibo, vestiti, veicoli, tecnologia.',P:'Animali, luoghi famosi, mestieri e personaggi.',A:'Verbi e azioni: qualcuno che fa qualcosa!',D:'Concetti, modi di dire, film e personaggi famosi. Sudate!',M:'Jolly: può uscire qualsiasi cosa!'};
+function landCard(s,fin){return new Promise(res=>{const b=BT[s.t],d=document.createElement('div');d.className='ovl';
+ d.innerHTML=fin?`<div class="lcard" style="--cc:#ffca3a"><div class="lc-top">Traguardo!</div><div class="lc-ic">🏆</div><div class="lc-name">Parola finale</div><p>Indovinatela al prossimo turno e la partita è vostra.</p><button class="btn big">Andiamo! ➜</button></div>`
+ :`<div class="lcard" style="--cc:${b.c}"><div class="lc-top">${s.ap?'⚡ All Play ⚡':'Prossima parola'}</div><div class="lc-ic">${b.e}</div><div class="lc-name">${b.n}</div><p>${BT_DESC[s.t]}</p>${s.ap?'<div class="lc-ap">⚡ Tutte le squadre disegnano insieme!</div>':''}<button class="btn big">Ok! ➜</button></div>`;
+ document.body.appendChild(d);beep(520,.08,'triangle');setTimeout(()=>beep(780,.14,'triangle'),90);
+ d.querySelector('button').onclick=()=>{d.classList.add('out');setTimeout(()=>{d.remove();res()},200)}})}
+async function countdown(){const d=document.createElement('div');d.className='ovl cd';document.body.appendChild(d);
+ for(const x of ['3','2','1','VIA!']){d.innerHTML=`<div class="cdn">${x}</div>`;beep(x==='VIA!'?1046:523,.16,'triangle',.3);navigator.vibrate&&navigator.vibrate(x==='VIA!'?120:30);await sleep(x==='VIA!'?500:620)}d.remove()}
+
 // ---------- HOME ----------
 const GAMES=[
  {t:'Pictionary',e:'🎨',c:'#ff595e',d:'Tabellone, pedine, dado e 1600+ parole. Disegna, indovina, avanza fino al traguardo!',f:()=>pictSetup()},
@@ -228,7 +254,7 @@ function pictSetup(){render(`${title('🎨','Pictionary')}${rules(isBoard()?RULE
 <div class="card"><h3>Tempo per turno</h3>${seg(P,'time',[30,45,60,90,120],fmtS)}
 ${isBoard()?`<h3>Lunghezza tabellone</h3>${seg(P,'len',[30,42,54],v=>({30:'Corto',42:'Medio',54:'Lungo'})[v])}`:`<h3>Punti per vincere</h3>${seg(P,'target',[10,15,20,30,50])}
 <h3>Difficoltà parole</h3>${toggle(P,'d1','★ Facili','Animali, oggetti, cibo, luoghi, veicoli…')}${toggle(P,'d2','★★ Medie','Azioni, personaggi, sport, tecnologia')}${toggle(P,'d3','★★★ Difficili','Concetti, modi di dire, film e personaggi famosi')}`}
-<h3 style="margin-top:14px">Extra</h3>${isBoard()?'':toggle(P,'allplay','⚡ All Play','Ogni tanto tutte le squadre giocano insieme')}${toggle(P,'chal','🎲 Sfide speciali','Occhi chiusi, mano sbagliata… '+(isBoard()?'si lanciano 2 dadi':'punti doppi'))}${toggle(P,'mix','🎭 Modalità mista','A volte invece di disegnare si mima o si descrive')}</div>
+<h3 style="margin-top:14px">Extra</h3>${isBoard()?'':toggle(P,'allplay','⚡ All Play','Ogni tanto tutte le squadre giocano insieme')}${toggle(P,'chal','🎲 Sfide speciali','Occhi chiusi, mano sbagliata… '+(isBoard()?'si lanciano 2 dadi':'punti doppi'))}${toggle(P,'mix','🎭 Modalità mista','A volte invece di disegnare si mima o si descrive')}${isBoard()?toggle(P,'b3d','🧊 Tabellone 3D','Spegnilo se il telefono è vecchio o lento'):''}</div>
 <button class="btn big" onclick="pictStart()">Inizia partita ▶</button>`);bindSeg(P,k=>{if(k==='pmode')pictSetup()});bindTg(P);drawTeams()}
 function drawTeams(){P.teams.forEach((t,i)=>{if(!P.pawns[i])P.pawns[i]=PAWNS.find(p=>!P.pawns.includes(p))});
  $('#teams').innerHTML=P.teams.map((t,i)=>`<div class="team"><button class="pwbtn" style="background:${COL[i]}" onclick="cyclePawn(${i})">${P.pawns[i]}</button><input type="text" value="${esc(t)}" oninput="P.teams[${i}]=this.value">${P.teams.length>2?`<button class="x" onclick="P.teams.splice(${i},1);P.pawns.splice(${i},1);drawTeams()">✕</button>`:''}</div>`).join('')}
@@ -242,7 +268,9 @@ const scoreBar=()=>`<div class="scores">${P.teams.map((t,i)=>`<div class="sc ${i
 // --- tabellone ---
 const BC=6,SP=100,RS=112,PD=58;
 function cxy(i){const r=Math.floor(i/BC),c=r%2?BC-1-i%BC:i%BC;return [PD+c*SP,PD+r*RS]}
-function boardHTML(){const n=G.board.length,rows=Math.ceil(n/BC),W=PD*2+(BC-1)*SP,H=PD*2+(rows-1)*RS,pts=G.board.map((_,i)=>cxy(i).join(',')).join(' ');
+const use3D=()=>P.b3d!==false&&window.Board3D&&window.Board3D.ok;
+const legendHTML=()=>`<div class="legend">${Object.values(BT).map(b=>`<span style="--cc:${b.c}">${b.e} ${b.n}</span>`).join('')}<span style="--cc:#ffca3a">⚡ All Play</span><span style="--cc:#fff">🏆 Traguardo</span></div>`;
+function boardHTML(){if(use3D())return `<div class="board3d" id="b3d"></div>${legendHTML()}`;const n=G.board.length,rows=Math.ceil(n/BC),W=PD*2+(BC-1)*SP,H=PD*2+(rows-1)*RS,pts=G.board.map((_,i)=>cxy(i).join(',')).join(' ');
  let s=`<svg viewBox="0 0 ${W} ${H}" id="bsvg" data-w="${W}"><defs><pattern id="chk" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fff"/><rect width="8" height="8" fill="#1f1a2e"/><rect x="8" y="8" width="8" height="8" fill="#1f1a2e"/></pattern></defs>
  <polyline points="${pts}" fill="none" stroke="#1f1a2e" stroke-width="52" stroke-linejoin="round" stroke-linecap="round"/>
  <polyline points="${pts}" fill="none" stroke="#f6e2b8" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -256,18 +284,18 @@ function boardHTML(){const n=G.board.length,rows=Math.ceil(n/BC),W=PD*2+(BC-1)*S
   if(b.ap)s+=`<circle cx="${x+h-3}" cy="${y-h+3}" r="15" fill="#ffca3a" stroke="#1f1a2e" stroke-width="4"/><text x="${x+h-3}" y="${y-h+5}" font-size="16" text-anchor="middle" dominant-baseline="middle">⚡</text>`});
  return `<div class="board" id="board">${s}</svg>${P.teams.map((t,k)=>`<div class="pawn ${k===G.cur?'cur':''}" id="pw${k}" style="--tc:${COL[k]}">${P.pawns[k]}</div>`).join('')}</div>
  <div class="legend">${Object.values(BT).map(b=>`<span style="--cc:${b.c}">${b.e} ${b.n}</span>`).join('')}<span style="--cc:#ffca3a">⚡ All Play</span><span style="--cc:#fff">🏆 Traguardo</span></div>`}
-function placePawns(){const sv=$('#bsvg');if(!sv)return;const sc=sv.getBoundingClientRect().width/ +sv.dataset.w;
+function placePawns(){if(use3D()&&$('#b3d')){Board3D.mount($('#b3d'),G,P,BT,COL);return}const sv=$('#bsvg');if(!sv)return;const sc=sv.getBoundingClientRect().width/ +sv.dataset.w;
  P.teams.forEach((t,k)=>{const el=$('#pw'+k);if(!el)return;const [x,y]=cxy(G.pos[k]);
   const same=P.teams.map((_,j)=>j).filter(j=>G.pos[j]===G.pos[k]),idx=same.indexOf(k),m=same.length;
   const dx=m>1?((idx%2)-.5)*40:0,dy=m>2?(Math.floor(idx/2)-.5)*34:0;
   el.style.left=(4+(x+dx)*sc)+'px';el.style.top=(4+(y+dy+10)*sc)+'px';el.style.fontSize=Math.max(14,sc*(m>1?32:42))+'px'});
  const r=$('#ring');if(r){const [x,y]=cxy(G.pos[G.cur]);r.setAttribute('cx',x);r.setAttribute('cy',y)}}
-window.addEventListener('resize',placePawns);
+window.addEventListener('resize',()=>{if(!$('#b3d'))placePawns()});
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const dieHTML=(v,id)=>`<div class="die" id="${id}">${[...Array(9).keys()].map(i=>`<span class="pip ${PIPS[v].includes(i)?'on':''}"></span>`).join('')}</div>`;
 const setDie=(id,v)=>$('#'+id).querySelectorAll('.pip').forEach((p,i)=>p.classList.toggle('on',PIPS[v].includes(i)));
 async function rollDice(ids){ids.forEach(id=>$('#'+id).classList.add('rolling'));let v=[];for(let k=0;k<14;k++){v=ids.map(()=>1+rnd(6));ids.forEach((id,j)=>setDie(id,v[j]));beep(250+rnd(350),.03,'square',.1);await sleep(65)}ids.forEach(id=>$('#'+id).classList.remove('rolling'));return v}
-async function movePawn(k,steps){for(let s=0;s<steps&&G.pos[k]<lastSq();s++){G.pos[k]++;placePawns();const el=$('#pw'+k);el.classList.remove('hop','cur');void el.offsetWidth;el.classList.add('hop');beep(480+s*70,.07,'triangle',.2);await sleep(330)}$('#pw'+k).classList.remove('hop');$('#pw'+k).classList.add('cur')}
+async function movePawn(k,steps){if(use3D()&&$('#b3d')){await Board3D.move(k,steps,s=>{G.pos[k]++;beep(480+s*70,.07,'triangle',.2);navigator.vibrate&&navigator.vibrate(15)});return}for(let s=0;s<steps&&G.pos[k]<lastSq();s++){G.pos[k]++;placePawns();const el=$('#pw'+k);el.classList.remove('hop','cur');void el.offsetWidth;el.classList.add('hop');beep(480+s*70,.07,'triangle',.2);await sleep(330)}$('#pw'+k).classList.remove('hop');$('#pw'+k).classList.add('cur')}
 // --- turno ---
 function pictReady(){G.swap=1;G.mode=P.mix?pick(['draw','draw','draw','mime','talk']):'draw';
  if(isBoard()){const s=G.board[G.pos[G.cur]];G.final=G.pos[G.cur]===lastSq();G.all=!G.final&&s.ap&&P.teams.length>1;G.type=G.final?'M':s.t}
@@ -297,10 +325,10 @@ function pictReveal(){render(`${scoreBar()}<div class="center">${G.all?'<div cla
  ${G.ch?`<div class="chal">🎲 Sfida: <b>${G.ch}</b><small>${isBoard()?'Se indovinate lanciate DUE dadi!':'Punti doppi se indovinata!'}</small></div>`:''}
  ${isBoard()?'':`<p class="muted">Vale <b>${pts()}</b> punt${pts()>1?'i':'o'}</p>`}
  <div class="row">${G.swap?'<button class="btn ghost" onclick="G.swap=0;G.word=newWord();pictReveal()">🔄 Cambia</button>':''}<button class="btn" onclick="pictPlay()">▶ Via!</button></div></div>`)}
-function pictPlay(){render(`${scoreBar()}<div class="center">${G.all?'<div class="allplay sm">⚡ ALL PLAY</div>':''}<div class="mode">${MODES[G.mode]}</div>${G.ch?`<div class="muted">🎲 ${G.ch}</div>`:''}${timerHTML()}
+async function pictPlay(){render(`${scoreBar()}<div class="center">${G.all?'<div class="allplay sm">⚡ ALL PLAY</div>':''}<div class="mode">${MODES[G.mode]}</div>${G.ch?`<div class="muted">🎲 ${G.ch}</div>`:''}${timerHTML()}
  <button class="btn big ok" onclick="pictGuessed()">✅ Indovinata!</button>
  <div class="row">${pauseBtn()}<button class="btn ghost" onclick="Timer.stop();buzz();pictTimeUp()">🏳 Arrenditi</button></div>
- <details class="peek"><summary>👁 Rivedi la parola (solo chi disegna!)</summary>${wordCard(G.word)}</details></div>`);Timer.start(P.time,pictTimeUp)}
+ <details class="peek"><summary>👁 Rivedi la parola (solo chi disegna!)</summary>${wordCard(G.word)}</details></div>`);await countdown();if($('#timer'))Timer.start(P.time,pictTimeUp)}
 function pictGuessed(){Timer.stop();ding();
  if(G.all)render(`${scoreBar()}<div class="center"><h2>Chi ha indovinato per primo?</h2>${wordCard(G.word)}${P.teams.map((t,i)=>`<button class="btn big" style="${tc(i)}" onclick="${isBoard()?`boardWin(${i})`:`pictAward(${i},pts())`}">${P.pawns[i]} ${esc(t)}</button>`).join('')}</div>`);
  else isBoard()?boardWin(G.cur):pictAward(G.cur,pts())}
@@ -308,7 +336,7 @@ function boardWin(i){G.cur=i;if(G.final)return pictWin(i);const nd=G.ch?2:1,ids=
  render(`${scoreBar()}<div class="center"><h2>🎉 ${esc(P.teams[i])} indovina!</h2><p class="muted" style="margin:0">La parola era <b style="color:var(--ink)">${esc(G.word.w)}</b></p>
  <div class="dice">${ids.map(id=>dieHTML(1+rnd(6),id)).join('')}</div><div id="bmsg"><button class="btn big" id="rollBtn">🎲 Lancia ${nd>1?'i dadi':'il dado'}</button></div></div>${boardHTML()}`);placePawns();
  $('#rollBtn').onclick=async()=>{$('#bmsg').innerHTML='<p class="mode">🎲 …</p>';const v=await rollDice(ids),tot=v.reduce((a,b)=>a+b,0);
-  $('#bmsg').innerHTML=`<p class="mode">${P.pawns[i]} avanza di ${tot}!</p>`;await sleep(300);await movePawn(i,tot);const s=G.board[G.pos[i]];$('.scores').outerHTML=scoreBar();
+  $('#bmsg').innerHTML=`<p class="mode">${P.pawns[i]} avanza di ${tot}!</p>`;await sleep(300);await movePawn(i,tot);const s=G.board[G.pos[i]];$('.scores').outerHTML=scoreBar();await landCard(s,G.pos[i]===lastSq());
   if(G.pos[i]===lastSq())fanfare();else ding();
   $('#bmsg').innerHTML=`<div class="land" style="--cc:${G.pos[i]===lastSq()?'#fff':BT[s.t].c}">${G.pos[i]===lastSq()?'🏁 Traguardo! Indovinate la parola finale per vincere!':`${BT[s.t].e} Prossima parola: <b>${BT[s.t].n}</b>${s.ap?' · ⚡ ALL PLAY':''}`}</div><button class="btn big" onclick="pictReady()">${P.pawns[i]} ${esc(P.teams[i])} gioca ancora ➜</button>`;
   $('#bmsg').scrollIntoView({behavior:'smooth',block:'center'})}}
@@ -402,5 +430,6 @@ function sintReveal(){ding();render(`<div class="center">${specHTML(SG.s,SG.t,tr
 
 home();
 </script>
+<script type="module" src="board3d.js"></script>
 </body>
 </html>
