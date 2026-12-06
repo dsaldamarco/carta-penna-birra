@@ -5,6 +5,8 @@ const st=document.createElement('style');st.textContent=`
 .counter{font:700 96px/1 Fredoka;margin:4px 0}
 .cn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px 0}
 .cn{aspect-ratio:1/.78;border:2.5px solid var(--ink);border-radius:10px;background:#fff;display:grid;place-items:center;padding:2px;font:600 clamp(10px,3.1vw,15px)/1.05 Fredoka;text-align:center;word-break:break-word;cursor:pointer;box-shadow:2px 2px 0 var(--ink);user-select:none}
+.cn.long{font-size:clamp(9px,2.55vw,13px);letter-spacing:-.2px}
+.cn{word-break:normal;overflow-wrap:normal;hyphens:none}
 .cn.spy{box-shadow:inset 0 -9px 0 var(--k),2px 2px 0 var(--ink)}
 .cn.rev{background:var(--k);color:var(--kt);transform:scale(.94);box-shadow:none}
 .cn:active{transform:scale(.9)}
@@ -92,7 +94,7 @@ function cnStart(){keepAwake();const pool=shuffle(ALL.filter(x=>x.d<=2&&!/[\s'�
 const cnLeft=t=>CN.key.filter((k,i)=>k===t&&!CN.rev[i]).length;
 function cnDraw(){const T=CNK[CN.turn];theme(T.c);render(`<div class="scores"><div class="sc ${CN.turn==='R'?'on':''}" style="--tc:#ff595e"><span>🔴 Rossi mancano</span><b>${cnLeft('R')}</b></div><div class="sc ${CN.turn==='B'?'on':''}" style="--tc:#4cc9f0"><span>🔵 Blu mancano</span><b>${cnLeft('B')}</b></div></div>
  ${CN.over?`<div class="land" style="--cc:${CNK[CN.over].c};color:${CNK[CN.over].t}">🏆 Vincono i ${CNK[CN.over].n}!</div>`:`<div class="turnbar" style="background:${T.c};color:${T.t}">Turno dei <b>${T.n}</b></div>`}
- <div class="cn-grid">${CN.ws.map((w,i)=>{const k=CNK[CN.key[i]];return `<div class="cn ${CN.rev[i]?'rev':''} ${CN.spy&&!CN.rev[i]?'spy':''}" style="--k:${k.c};--kt:${k.t}" onclick="cnTap(${i})">${CN.rev[i]&&CN.key[i]==='X'?'💀 ':''}${esc(w)}</div>`}).join('')}</div>
+ <div class="cn-grid">${CN.ws.map((w,i)=>{const k=CNK[CN.key[i]];return `<div class="cn ${w.length>8?'long':''} ${CN.rev[i]?'rev':''} ${CN.spy&&!CN.rev[i]?'spy':''}" style="--k:${k.c};--kt:${k.t}" onclick="cnTap(${i})">${CN.rev[i]&&CN.key[i]==='X'?'💀 ':''}${esc(w)}</div>`}).join('')}</div>
  <div class="row"><button class="btn ghost" onclick="CN.spy=!CN.spy;cnDraw()">${CN.spy?'🙈 Nascondi chiave':'🕶️ Vista capo-spia'}</button>${CN.over?'<button class="btn" onclick="cnStart()">🔁 Nuova griglia</button>':'<button class="btn" onclick="cnPass()">⏭ Fine turno</button>'}</div>
  <p class="muted center">Vista capo-spia: la striscia colorata in basso indica di chi è la parola. Giratela solo verso i capi-spia!</p>`)}
 function cnTap(i){if(CN.rev[i]||CN.over)return;if(CN.spy){CN.spy=false}CN.rev[i]=true;const k=CN.key[i];
