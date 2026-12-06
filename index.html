@@ -268,7 +268,7 @@ function boardWin(i){G.cur=i;if(G.final)return pictWin(i);const nd=G.ch?2:1,ids=
  render(`${scoreBar()}<div class="center"><h2>🎉 ${esc(P.teams[i])} indovina!</h2><p class="muted" style="margin:0">La parola era <b style="color:var(--ink)">${esc(G.word.w)}</b></p>
  <div class="dice">${ids.map(id=>dieHTML(1+rnd(6),id)).join('')}</div><div id="bmsg"><button class="btn big" id="rollBtn">🎲 Lancia ${nd>1?'i dadi':'il dado'}</button></div></div>${boardHTML()}`);placePawns();
  $('#rollBtn').onclick=async()=>{$('#bmsg').innerHTML='<p class="mode">🎲 …</p>';const v=await rollDice(ids),tot=v.reduce((a,b)=>a+b,0);
-  $('#bmsg').innerHTML=`<p class="mode">${P.pawns[i]} avanza di ${tot}!</p>`;await sleep(300);await movePawn(i,tot);const s=G.board[G.pos[i]];
+  $('#bmsg').innerHTML=`<p class="mode">${P.pawns[i]} avanza di ${tot}!</p>`;await sleep(300);await movePawn(i,tot);const s=G.board[G.pos[i]];$('.scores').outerHTML=scoreBar();
   if(G.pos[i]===lastSq())fanfare();else ding();
   $('#bmsg').innerHTML=`<div class="land" style="--cc:${G.pos[i]===lastSq()?'#fff':BT[s.t].c}">${G.pos[i]===lastSq()?'🏁 Traguardo! Indovinate la parola finale per vincere!':`${BT[s.t].e} Prossima parola: <b>${BT[s.t].n}</b>${s.ap?' · ⚡ ALL PLAY':''}`}</div><button class="btn big" onclick="pictReady()">${P.pawns[i]} ${esc(P.teams[i])} gioca ancora ➜</button>`;
   $('#bmsg').scrollIntoView({behavior:'smooth',block:'center'})}}
