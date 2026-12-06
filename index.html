@@ -26,15 +26,18 @@ h3{margin:2px 0 8px;font-size:15px;font-weight:600;text-transform:uppercase;lett
 .card{background:#fff;border:var(--bd);border-radius:20px;padding:16px;margin:14px 0;box-shadow:var(--sh)}
 .games{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
 .game{background:#fff;border:var(--bd);border-radius:22px;padding:14px;cursor:pointer;box-shadow:var(--sh);transition:transform .12s,box-shadow .12s;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
-.game::before{content:"";position:absolute;inset:0 0 auto 0;height:58px;background:var(--c);border-bottom:var(--bd)}
-.game .e{position:relative;width:62px;height:62px;border:var(--bd);background:#fff;border-radius:50%;display:grid;place-items:center;font-size:32px;margin-top:12px;box-shadow:2px 2px 0 var(--ink)}
+.game::before{content:"";position:absolute;z-index:0;inset:0 0 auto 0;height:58px;background:var(--c);border-bottom:var(--bd)}
+.game>*{position:relative;z-index:1;min-width:0}
+.game .e{flex:none;aspect-ratio:1;width:62px;height:62px;border:var(--bd);background:#fff;border-radius:50%;display:grid;place-items:center;font-size:32px;margin-top:12px;box-shadow:2px 2px 0 var(--ink)}
 .game b{font-family:Fredoka;font-size:19px;font-weight:600;line-height:1.1}
 .game small{color:var(--mut);font-size:13px;line-height:1.3}
 .game:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 .game:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
 .game.wide{grid-column:1/-1;flex-direction:row;align-items:center}
+.game.wide{display:grid;grid-template-columns:96px 1fr;gap:16px;padding:0;align-items:center}
 .game.wide::before{inset:0 auto 0 0;width:96px;height:auto;border-bottom:0;border-right:var(--bd)}
-.game.wide .e{margin:0 18px 0 4px;width:70px;height:70px;font-size:38px}
+.game.wide .e{margin:14px 0 14px 13px;width:70px;height:70px;font-size:38px}
+.game.wide>div:last-child{padding:14px 14px 14px 0}
 .btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;background:var(--y);color:var(--ink);font-weight:600;border:var(--bd);border-radius:16px;padding:12px 18px;font-size:18px;cursor:pointer;min-height:54px;box-shadow:var(--sh);transition:transform .08s,box-shadow .08s}
 .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
 .btn.big{width:100%;font-size:22px;min-height:66px;margin:10px 0}
@@ -97,18 +100,19 @@ details.rules li{margin:6px 0}
 .footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
 .footer a{color:inherit}
 /* --- tabellone --- */
-.board{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:10px;margin:14px 0;background:#2f9e74;border:4px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);background-image:radial-gradient(rgba(255,255,255,.12) 1.5px,transparent 2px);background-size:14px 14px}
-.cell{aspect-ratio:1;background:var(--cc);border:2.5px solid var(--ink);border-radius:11px;display:grid;place-items:center;position:relative;font-size:clamp(15px,4.5vw,24px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
-.cell small{position:absolute;left:4px;top:1px;font:700 10px Fredoka;opacity:.55}
-.cell i{position:absolute;right:-6px;top:-7px;font-style:normal;font-size:13px;background:#fff;border:2px solid var(--ink);border-radius:50%;width:21px;height:21px;display:grid;place-items:center;z-index:2}
-.cell.start,.cell.fin{background:#fff;font:700 clamp(12px,3.4vw,18px) Fredoka}
-.cell.fin{background:repeating-conic-gradient(var(--ink) 0 25%,#fff 0 50%) 0 0/16px 16px;font-size:clamp(20px,6vw,30px)}
-.cell.fin b{background:#fff;border-radius:50%;width:70%;height:70%;display:grid;place-items:center;border:2px solid var(--ink)}
-.pawn{position:absolute;z-index:5;width:1.35em;height:1.35em;display:grid;place-items:center;line-height:1;background:var(--tc);border:2.5px solid var(--ink);border-radius:50%;transform:translate(-50%,-62%);transition:left .26s ease,top .26s ease;box-shadow:2px 3px 0 var(--ink);pointer-events:none}
+.board{position:relative;margin:14px 0 10px;padding:4px;background:#7dcf6f;border:4px solid var(--ink);border-radius:26px;box-shadow:6px 6px 0 var(--ink);background-image:radial-gradient(rgba(255,255,255,.22) 2px,transparent 2.5px);background-size:22px 22px;overflow:hidden}
+.board svg{display:block;width:100%;height:auto;overflow:visible}
+.board svg text{font-family:Fredoka,Nunito,sans-serif;font-weight:700}
+.ring{animation:ring 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{50%{transform:scale(1.12);opacity:.55}}
+.bhint{display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px Fredoka;margin:-2px 0 6px}
+.bhint b{background:var(--tc);border:2.5px solid var(--ink);border-radius:99px;padding:2px 10px}
+.pawn{position:absolute;z-index:5;width:1.4em;height:1.4em;display:grid;place-items:center;line-height:1;background:var(--tc);border:3px solid var(--ink);border-radius:50%;transform:translate(-50%,-72%);transition:left .26s ease,top .26s ease;box-shadow:2px 4px 0 var(--ink);pointer-events:none}
+.pawn::after{content:"";position:absolute;bottom:-.42em;left:50%;width:.7em;height:.22em;background:rgba(0,0,0,.3);border-radius:50%;transform:translateX(-50%);z-index:-1}
 .pawn.cur{animation:bob 1s ease-in-out infinite;z-index:6}
 .pawn.hop{animation:hop .3s ease}
-@keyframes bob{50%{transform:translate(-50%,-80%)}}
-@keyframes hop{50%{transform:translate(-50%,-125%) scale(1.2) rotate(-8deg)}}
+@keyframes bob{50%{transform:translate(-50%,-92%)}}
+@keyframes hop{50%{transform:translate(-50%,-140%) scale(1.2) rotate(-8deg)}}
 .legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:12px;font-weight:800}
 .legend span{background:var(--cc);border:2px solid var(--ink);border-radius:99px;padding:2px 9px}
 .dice{display:flex;justify-content:center;gap:16px;margin:10px 0}
@@ -224,14 +228,28 @@ const diffs=()=>[P.d1&&1,P.d2&&2,P.d3&&3].filter(Boolean);
 const lastSq=()=>G.board.length-1;
 const scoreBar=()=>`<div class="scores">${P.teams.map((t,i)=>`<div class="sc ${i===G.cur?'on':''}" style="--tc:${COL[i]};--tt:var(--ink)"><span>${P.pawns[i]} ${esc(t)}</span><b>${isBoard()?(G.pos[i]===lastSq()?'🏁':G.pos[i]):G.scores[i]}</b></div>`).join('')}</div>`;
 // --- tabellone ---
-function boardHTML(){const cols=6,n=G.board.length;return `<div class="board" id="board">${G.board.map((s,i)=>{const r=Math.floor(i/cols),c=r%2?cols-1-i%cols:i%cols;
- return `<div class="cell ${i===0?'start':''} ${i===n-1?'fin':''}" id="c${i}" style="grid-row:${r+1};grid-column:${c+1};--cc:${BT[s.t].c}">${i===0?'VIA':i===n-1?'<b>🏁</b>':BT[s.t].e}${s.ap?'<i>⚡</i>':''}${i&&i<n-1?`<small>${i}</small>`:''}</div>`}).join('')}
- ${P.teams.map((t,k)=>`<div class="pawn ${k===G.cur?'cur':''}" id="pw${k}" style="--tc:${COL[k]}">${P.pawns[k]}</div>`).join('')}</div>
- <div class="legend">${Object.values(BT).map(b=>`<span style="--cc:${b.c}">${b.e} ${b.n}</span>`).join('')}<span style="--cc:#fff">⚡ All Play</span></div>`}
-function placePawns(){if(!$('#board'))return;P.teams.forEach((t,k)=>{const el=$('#pw'+k),cell=$('#c'+G.pos[k]);if(!el||!cell)return;
- const same=P.teams.map((_,j)=>j).filter(j=>G.pos[j]===G.pos[k]),idx=same.indexOf(k),m=same.length,w=cell.offsetWidth;
- const dx=m>1?((idx%2)-.5)*w*.42:0,dy=m>2?(Math.floor(idx/2)-.4)*w*.38:0;
- el.style.left=(cell.offsetLeft+w/2+dx)+'px';el.style.top=(cell.offsetTop+cell.offsetHeight/2+dy+w*.1)+'px';el.style.fontSize=(w*(m>1?.4:.52))+'px'})}
+const BC=6,SP=100,RS=112,PD=58;
+function cxy(i){const r=Math.floor(i/BC),c=r%2?BC-1-i%BC:i%BC;return [PD+c*SP,PD+r*RS]}
+function boardHTML(){const n=G.board.length,rows=Math.ceil(n/BC),W=PD*2+(BC-1)*SP,H=PD*2+(rows-1)*RS,pts=G.board.map((_,i)=>cxy(i).join(',')).join(' ');
+ let s=`<svg viewBox="0 0 ${W} ${H}" id="bsvg" data-w="${W}"><defs><pattern id="chk" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fff"/><rect width="8" height="8" fill="#1f1a2e"/><rect x="8" y="8" width="8" height="8" fill="#1f1a2e"/></pattern></defs>
+ <polyline points="${pts}" fill="none" stroke="#1f1a2e" stroke-width="52" stroke-linejoin="round" stroke-linecap="round"/>
+ <polyline points="${pts}" fill="none" stroke="#f6e2b8" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/>`;
+ for(let i=0;i<n-1;i++){const [x1,y1]=cxy(i),[x2,y2]=cxy(i+1),a=Math.atan2(y2-y1,x2-x1)*180/Math.PI;s+=`<polygon points="-6,-8 8,0 -6,8" fill="#b8925a" transform="translate(${(x1+x2)/2},${(y1+y2)/2}) rotate(${a})"/>`}
+ const [rx,ry]=cxy(G.pos[G.cur]);s+=`<circle id="ring" class="ring" cx="${rx}" cy="${ry}" r="52" fill="${COL[G.cur]}" fill-opacity=".35" stroke="${COL[G.cur]}" stroke-width="7"/>`;
+ G.board.forEach((b,i)=>{const [x,y]=cxy(i),T=78,h=T/2,st=i===0,fin=i===n-1,fill=st?'#fff':fin?'url(#chk)':BT[b.t].c;
+  s+=`<rect x="${x-h+4}" y="${y-h+5}" width="${T}" height="${T}" rx="18" fill="#1f1a2e"/><rect x="${x-h}" y="${y-h}" width="${T}" height="${T}" rx="18" fill="${fill}" stroke="#1f1a2e" stroke-width="5"/>`;
+  if(st)s+=`<text x="${x}" y="${y+1}" font-size="27" text-anchor="middle" dominant-baseline="middle" fill="#1f1a2e">VIA</text>`;
+  else if(fin)s+=`<circle cx="${x}" cy="${y}" r="25" fill="#fff" stroke="#1f1a2e" stroke-width="4"/><text x="${x}" y="${y+2}" font-size="29" text-anchor="middle" dominant-baseline="middle">🏆</text>`;
+  else s+=`<text x="${x}" y="${y+4}" font-size="36" text-anchor="middle" dominant-baseline="middle">${BT[b.t].e}</text><text x="${x-h+9}" y="${y-h+17}" font-size="14" fill="#1f1a2e" opacity=".55">${i}</text>`;
+  if(b.ap)s+=`<circle cx="${x+h-3}" cy="${y-h+3}" r="15" fill="#ffca3a" stroke="#1f1a2e" stroke-width="4"/><text x="${x+h-3}" y="${y-h+5}" font-size="16" text-anchor="middle" dominant-baseline="middle">⚡</text>`});
+ return `<div class="board" id="board">${s}</svg>${P.teams.map((t,k)=>`<div class="pawn ${k===G.cur?'cur':''}" id="pw${k}" style="--tc:${COL[k]}">${P.pawns[k]}</div>`).join('')}</div>
+ <div class="legend">${Object.values(BT).map(b=>`<span style="--cc:${b.c}">${b.e} ${b.n}</span>`).join('')}<span style="--cc:#ffca3a">⚡ All Play</span><span style="--cc:#fff">🏆 Traguardo</span></div>`}
+function placePawns(){const sv=$('#bsvg');if(!sv)return;const sc=sv.getBoundingClientRect().width/ +sv.dataset.w;
+ P.teams.forEach((t,k)=>{const el=$('#pw'+k);if(!el)return;const [x,y]=cxy(G.pos[k]);
+  const same=P.teams.map((_,j)=>j).filter(j=>G.pos[j]===G.pos[k]),idx=same.indexOf(k),m=same.length;
+  const dx=m>1?((idx%2)-.5)*40:0,dy=m>2?(Math.floor(idx/2)-.5)*34:0;
+  el.style.left=(4+(x+dx)*sc)+'px';el.style.top=(4+(y+dy+10)*sc)+'px';el.style.fontSize=Math.max(14,sc*(m>1?32:42))+'px'});
+ const r=$('#ring');if(r){const [x,y]=cxy(G.pos[G.cur]);r.setAttribute('cx',x);r.setAttribute('cy',y)}}
 window.addEventListener('resize',placePawns);
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const dieHTML=(v,id)=>`<div class="die" id="${id}">${[...Array(9).keys()].map(i=>`<span class="pip ${PIPS[v].includes(i)?'on':''}"></span>`).join('')}</div>`;
@@ -248,9 +266,10 @@ function pictReady(){G.swap=1;G.mode=P.mix?pick(['draw','draw','draw','mime','ta
  render(`${scoreBar()}<div class="center"><div class="pill" style="${tc(G.cur)}">${P.pawns[G.cur]} Tocca a ${esc(P.teams[G.cur])}</div>
  ${G.final?'<div class="allplay">🏁 PAROLA FINALE!<small>Indovinatela e avete vinto la partita!</small></div>':''}
  ${G.all?'<div class="allplay">⚡ ALL PLAY! ⚡<small>Ogni squadra manda un disegnatore: guardano insieme la parola e disegnano contemporaneamente!</small></div>':''}
+ ${isBoard()?boardHTML():''}
  ${isBoard()&&!G.final?`<div class="land" style="--cc:${BT[G.type].c}">${BT[G.type].e} Parola di tipo: <b>${BT[G.type].n}</b></div>`:''}
  <p class="muted" style="font-size:18px;margin:6px 0">Chi ${verb} prende il telefono. Gli altri NON guardano! 🙈</p>
- <button class="btn big" onclick="pictReveal()">👀 Mostra la parola</button></div>${isBoard()?boardHTML():''}`);placePawns()}
+ <button class="btn big" onclick="pictReveal()">👀 Mostra la parola</button></div>`);placePawns()}
 const newWord=()=>isBoard()?drawWord([1,2,3],BT[G.type].cats):drawWord(diffs());
 const pts=()=>G.word.d*(G.ch?2:1);
 function pictReveal(){render(`${scoreBar()}<div class="center">${G.all?'<div class="allplay sm">⚡ ALL PLAY</div>':''}${G.final?'<div class="allplay sm">🏁 PAROLA FINALE</div>':''}<div class="mode">${MODES[G.mode]}</div>${wordCard(G.word)}
