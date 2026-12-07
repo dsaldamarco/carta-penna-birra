@@ -372,19 +372,23 @@ function teleGo(draw){render(`<div class="center"><div class="mode">${draw?'✏�
 function teleDone(){render(`<div class="center"><div class="big-emoji">✋</div><h2>Penne giù!</h2><p>Piegate il foglio e passatelo a sinistra.</p><button class="btn big" onclick="teleRound()">Prossima passata ➜</button></div>`)}
 
 // ================= ARTISTA IMPOSTORE =================
-const IM=load('impCfg',{names:['','','','',''],imps:1,easy:true});if(!Array.isArray(IM.names))IM.names=Array(IM.players||5).fill('');
-const imN=i=>esc((IM.names[i]||'').trim()||'Giocatore '+(i+1));
-function impNames(){$('#impN').innerHTML=IM.names.map((n,i)=>`<div class="team"><span class="pwbtn" style="${tc(i)};font:700 20px Fredoka;cursor:default">${i+1}</span><input type="text" placeholder="Giocatore ${i+1}" maxlength="16" autocomplete="off" value="${esc(n)}" oninput="IM.names[${i}]=this.value">${IM.names.length>3?`<button class="x" aria-label="Rimuovi" onclick="IM.names.splice(${i},1);impNames()">✕</button>`:''}</div>`).join('');$('#impAdd').style.display=IM.names.length>=12?'none':''}
+const IM=load('impCfg',{imps:1,easy:true});
+// --- Lista giocatori condivisa (Impostore, Lupus, La Spia) ---
+const PN=load('pNames',null)||(Array.isArray(IM.names)?IM.names:['','','','','']);
+const pName=i=>esc((PN[i]||'').trim()||'Giocatore '+(i+1));
+let PNcfg={min:3,max:12,cb:null};
+const namesHTML=()=>`<p class="muted" style="margin-top:0">Scrivete i nomi nell’ordine in cui siete seduti (in senso orario). Valgono per tutti i giochi.</p><div id="plN"></div><button class="btn ghost" id="plAdd" onclick="PN.push('');plNames();const l=document.querySelectorAll('#plN input');l[l.length-1].focus()">➕ Aggiungi giocatore</button>`;
+function plNames(min,max,cb){if(min!=null)PNcfg={min,max,cb};while(PN.length<PNcfg.min)PN.push('');save('pNames',PN); $('#plN').innerHTML=PN.map((n,i)=>`<div class="team"><span class="pwbtn" style="${tc(i)};font:700 20px Fredoka;cursor:default">${i+1}</span><input type="text" placeholder="Giocatore ${i+1}" maxlength="16" autocomplete="off" value="${esc(n)}" oninput="PN[${i}]=this.value;save('pNames',PN)">${PN.length>PNcfg.min?`<button class="x" aria-label="Rimuovi" onclick="PN.splice(${i},1);plNames()">✕</button>`:''}</div>`).join(''); $('#plAdd').style.display=PN.length>=PNcfg.max?'none':'';PNcfg.cb&&PNcfg.cb()}
 let IG;
 function impSetup(){render(`${title('🕵️','Artista Impostore')}${rules(`<ol><li>Passatevi il telefono: tutti vedono la stessa parola segreta… tranne l’<b>impostore</b>, che vede solo la categoria.</li><li>Usate <b>un unico foglio</b>. A turno, ognuno fa <b>un solo tratto</b> senza staccare la penna (penne di colori diversi se le avete!). Si fanno 2 giri.</li><li>Il tratto deve far capire agli altri che conosci la parola… ma senza farla capire all’impostore!</li><li>Al 3, tutti indicano chi pensano sia l’impostore.</li><li>Se l’impostore NON viene scoperto vince lui. Se viene scoperto, può ancora vincere indovinando la parola!</li></ol>`)}
-<div class="card"><h3>Giocatori</h3><p class="muted" style="margin-top:0">Scrivete i nomi nell’ordine in cui siete seduti (in senso orario).</p><div id="impN"></div><button class="btn ghost" id="impAdd" onclick="IM.names.push('');impNames();const l=document.querySelectorAll('#impN input');l[l.length-1].focus()">➕ Aggiungi giocatore</button><h3>Impostori</h3>${seg(IM,'imps',[1,2])}${toggle(IM,'easy','Solo parole facili e medie','Consigliato: le difficili sono quasi impossibili')}</div>
-<button class="btn big" onclick="impStart()">Inizia ▶</button>`);bindSeg(IM);bindTg(IM);impNames()}
-function impStart(){save('impCfg',IM);const n=IM.names.length;IG={p:0,word:drawWord(IM.easy?[1,2]:[1,2,3]),imps:shuffle([...Array(n).keys()]).slice(0,Math.min(IM.imps,n-2)),first:rnd(n)};impPass()}
-function impPass(){if(IG.p>=IM.names.length)return impDraw();render(`<div class="center"><h2>Passa il telefono a</h2><div class="pill" style="${tc(IG.p)}">${imN(IG.p)}</div><p class="muted">Nessun altro guarda! 🙈</p><button class="btn big" onclick="impShow()">👀 Vedi il tuo ruolo</button></div>`)}
+<div class="card"><h3>Giocatori</h3>${namesHTML()}<h3>Impostori</h3>${seg(IM,'imps',[1,2])}${toggle(IM,'easy','Solo parole facili e medie','Consigliato: le difficili sono quasi impossibili')}</div>
+<button class="btn big" onclick="impStart()">Inizia ▶</button>`);bindSeg(IM);bindTg(IM);plNames(3,12)}
+function impStart(){save('impCfg',IM);const n=PN.length;IG={p:0,word:drawWord(IM.easy?[1,2]:[1,2,3]),imps:shuffle([...Array(n).keys()]).slice(0,Math.min(IM.imps,n-2)),first:rnd(n)};impPass()}
+function impPass(){if(IG.p>=PN.length)return impDraw();render(`<div class="center"><h2>Passa il telefono a</h2><div class="pill" style="${tc(IG.p)}">${pName(IG.p)}</div><p class="muted">Nessun altro guarda! 🙈</p><button class="btn big" onclick="impShow()">👀 Vedi il tuo ruolo</button></div>`)}
 function impShow(){const imp=IG.imps.includes(IG.p);render(`<div class="center">${imp?`<div class="big-emoji">🕵️</div><div class="chal" style="font-size:28px">SEI L’IMPOSTORE!<small>Categoria: ${IG.word.e} ${esc(IG.word.cat)}<br>Bluffa e cerca di capire la parola!</small></div>`:`<p class="muted">La parola segreta è</p>${wordCard(IG.word)}`}<button class="btn big" onclick="IG.p++;impPass()">Ho visto, nascondi e passa ➜</button></div>`)}
-function impDraw(){render(`<div class="center"><div class="big-emoji">✏️</div><h2>Tutti al foglio!</h2><div class="land" style="--cc:#fff">Categoria: <b>${IG.word.e} ${esc(IG.word.cat)}</b></div><p>Comincia <b>${imN(IG.first)}</b>, poi in senso orario.<br>Un tratto a testa, 2 giri.</p><button class="btn big" onclick="impVote()">🗳 Abbiamo finito, votiamo</button></div>`)}
+function impDraw(){render(`<div class="center"><div class="big-emoji">✏️</div><h2>Tutti al foglio!</h2><div class="land" style="--cc:#fff">Categoria: <b>${IG.word.e} ${esc(IG.word.cat)}</b></div><p>Comincia <b>${pName(IG.first)}</b>, poi in senso orario.<br>Un tratto a testa, 2 giri.</p><button class="btn big" onclick="impVote()">🗳 Abbiamo finito, votiamo</button></div>`)}
 function impVote(){render(`<div class="center"><div class="big-emoji">👉</div><h2>Al 3 indicate l’impostore!</h2><p class="muted">Se il più votato è un impostore, ha un ultimo tentativo per indovinare la parola.</p><button class="btn big" onclick="impReveal()">🎭 Svela</button></div>`)}
-function impReveal(){ding();render(`<div class="center"><h2>${IG.imps.length>1?'Gli impostori erano':'L’impostore era'}</h2>${IG.imps.map(i=>`<div class="pill" style="${tc(i)}">🕵️ ${imN(i)}</div>`).join(' ')}<p class="muted">La parola era</p>${wordCard(IG.word)}<button class="btn big" onclick="impStart()">🔁 Nuova parola</button><button class="btn big ghost" onclick="home()">Menu</button></div>`)}
+function impReveal(){ding();render(`<div class="center"><h2>${IG.imps.length>1?'Gli impostori erano':'L’impostore era'}</h2>${IG.imps.map(i=>`<div class="pill" style="${tc(i)}">🕵️ ${pName(i)}</div>`).join(' ')}<p class="muted">La parola era</p>${wordCard(IG.word)}<button class="btn big" onclick="impStart()">🔁 Nuova parola</button><button class="btn big ghost" onclick="home()">Menu</button></div>`)}
 
 // ================= NOMI COSE CITTÀ =================
 const NC=load('nccCfg',{mode:'classico',time:120,n:6});
@@ -434,7 +438,7 @@ function sintReveal(){ding();render(`<div class="center">${specHTML(SG.s,SG.t,tr
 
 home();
 </script>
-<script src="games2.js?v=3"></script>
+<script src="games2.js?v=4"></script>
 <script type="module" src="board3d.js?v=7"></script>
 </body>
 </html>
